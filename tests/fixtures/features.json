@@ -1,0 +1,129 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "features", "version": "1" },
+  "paths": {
+    "/pets/{petId}": {
+      "parameters": [
+        { "name": "petId", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "trace", "in": "header", "schema": { "type": "string" } }
+      ],
+      "get": {
+        "operationId": "getPet",
+        "summary": "Get a pet",
+        "description": "Multi-line\ndescription with */ inside",
+        "parameters": [
+          { "$ref": "#/components/parameters/Expand" },
+          { "name": "trace", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": { "X-Rate": { "schema": { "type": "integer" } }, "X-Ref": { "$ref": "#/components/headers/Ref" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "default": { "description": "Error", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      },
+      "put": {
+        "requestBody": { "$ref": "#/components/requestBodies/PetBody" },
+        "responses": { "204": { "description": "No content" } }
+      },
+      "delete": {
+        "operationId": "deletePet",
+        "deprecated": true,
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "reason": { "type": "string", "default": "none" } } } } } },
+        "responses": { "2XX": { "description": "Done", "content": { "application/json": {} } } }
+      }
+    },
+    "/pets": {
+      "get": {
+        "operationId": "listPets",
+        "parameters": [
+          { "name": "tags", "in": "query", "schema": { "type": "array", "items": { "type": "string" } } },
+          { "name": "limit", "in": "query", "required": true, "schema": { "type": "integer", "default": 20 } },
+          { "name": "filter[name]", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pet" } } } } }
+        }
+      },
+      "post": {
+        "operationId": "createPet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/NewPet" } },
+            "multipart/form-data": { "schema": { "type": "object", "properties": { "file": { "type": "string", "format": "binary" } } } }
+          }
+        },
+        "responses": { "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } } } } }
+      }
+    }
+  },
+  "webhooks": {
+    "petAdopted": {
+      "post": {
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } } } },
+        "responses": { "200": { "description": "OK" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Pet": {
+        "title": "A pet",
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "readOnly": true, "format": "uuid" },
+          "name": { "type": "string", "example": "Rex", "examples": ["Rex", "Fido"] },
+          "kind": { "type": "string", "enum": ["dog", "cat", null], "description": "Kind" },
+          "status": { "type": ["string", "null"], "enum": ["active", "inactive"] },
+          "legacy": { "type": "string", "nullable": true },
+          "age": { "type": ["integer", "null"], "default": 1 },
+          "const": { "const": "pet" },
+          "negative": { "const": -1.5 },
+          "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }] },
+          "empty": { "type": "array", "prefixItems": [] },
+          "matrix": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } },
+          "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+          "extra": { "type": "object", "additionalProperties": true },
+          "patterned": { "type": "object", "patternProperties": { "^x-": { "type": "integer" } } },
+          "nothing": { "type": "object" },
+          "anything": {},
+          "union": { "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "string" }] },
+          "choice": { "oneOf": [{ "$ref": "#/components/schemas/NewPet" }, { "type": "object", "properties": { "a": { "type": "boolean" } } }] },
+          "primitiveChoice": { "oneOf": [{ "type": "string" }, { "type": "null" }] },
+          "multi": { "type": ["string", "number", "boolean"] },
+          "obj": { "example": { "nested": [1, 2] }, "default": {}, "type": "object", "properties": { "2": { "type": "string" }, "10": { "type": "string" }, "b": { "type": "string" }, "1": { "type": "string" } } },
+          "unicode-é": { "type": "string" },
+          "with-defs": { "$defs": { "Inner": { "type": "string" } }, "type": "object", "properties": { "x": { "type": "string" } } }
+        }
+      },
+      "NewPet": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Base" },
+          { "type": "object", "properties": { "tag": { "type": "string" } } }
+        ],
+        "required": ["name", "tag"]
+      },
+      "Base": { "type": "object", "properties": { "name": { "type": "string" }, "owner": { "type": "string" } } },
+      "Empty": { "type": "object", "properties": {} },
+      "Literal": { "type": "string", "enum": ["a\"b", "c\\d", "multi\nline"] },
+      "Numbers": { "type": "number", "enum": [1, 2.5, -3, 1e21] }
+    },
+    "parameters": {
+      "Expand": { "name": "expand", "in": "query", "schema": { "type": "boolean" } }
+    },
+    "requestBodies": {
+      "PetBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NewPet" } } } }
+    },
+    "responses": {
+      "NotFound": { "description": "Not found", "content": { "application/json": { "schema": { "type": "object", "properties": { "message": { "type": "string" } } } } } }
+    },
+    "headers": {
+      "Ref": { "description": "A header", "schema": { "type": "string" } }
+    }
+  }
+}

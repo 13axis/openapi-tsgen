@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Type-check cost vs number of paths</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, 0.1);
+    --series-1: #257de0;
+    --series-2: #f47230;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255, 255, 255, 0.1);
+      --series-1: #338ced;
+      --series-2: #e76624;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+    --series-1: #338ced;
+    --series-2: #e76624;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    min-height: 100vh;
+    padding: 32px 24px;
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .card {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 24px 20px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  h1 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .sub { margin: 0 0 16px; color: var(--text-secondary); }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    font: inherit; color: var(--text-secondary); background: transparent;
+    border: 0; padding: 6px 12px; cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { color: var(--text-primary); background: var(--grid); font-weight: 600; }
+  .legend { display: flex; gap: 16px; color: var(--text-secondary); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 2px; border-radius: 1px; }
+  .chart-wrap { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tick text { fill: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .grid line { stroke: var(--grid); stroke-width: 1; }
+  .baseline { stroke: var(--axis); stroke-width: 1; }
+  .axis-title { fill: var(--text-secondary); font-size: 12px; }
+  .ref line { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 4; }
+  .ref text { fill: var(--text-secondary); font-size: 11px; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { stroke: var(--surface-1); stroke-width: 2; }
+  .end-label { font-size: 12px; font-weight: 600; fill: var(--text-primary); }
+  .crosshair { stroke: var(--axis); stroke-width: 1; }
+  .tooltip {
+    position: absolute; pointer-events: none; min-width: 190px;
+    padding: 8px 10px; border-radius: 8px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    font-size: 12px; opacity: 0; transition: opacity 80ms;
+  }
+  .tooltip .t-head { font-weight: 600; margin-bottom: 4px; }
+  .tooltip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .tooltip .row .k { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+  .tooltip .row .v { font-variant-numeric: tabular-nums; }
+  .tooltip .ratio { margin-top: 4px; color: var(--text-secondary); }
+  .notes { margin: 14px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 12px; }
+  .notes li + li { margin-top: 2px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--grid); }
+  th { color: var(--text-secondary); font-weight: 500; }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <div class="card">
+    <h1>Type-check cost vs number of paths</h1>
+    <p class="sub" id="subtitle"></p>
+
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Metric">
+        <button type="button" data-metric="instantiations" aria-pressed="true">Instantiations</button>
+        <button type="button" data-metric="checkMs" aria-pressed="false">Check time</button>
+        <button type="button" data-metric="dtsLines" aria-pressed="false">Generated lines</button>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch" style="background: var(--series-2)"></i>Existing (openapi-typescript + openapi-fetch/react-query)</span>
+        <span><i class="swatch" style="background: var(--series-1)"></i>New (Routes + openapi-react)</span>
+      </div>
+    </div>
+
+    <div class="chart-wrap" id="wrap">
+      <svg id="chart" role="img" aria-labelledby="subtitle"></svg>
+      <div class="tooltip" id="tip" role="status"></div>
+    </div>
+
+    <ul class="notes">
+      <li>Same 60 call sites in both variants (40 <code>useQuery</code>, 20 <code>useMutation</code> with <code>select</code>/<code>onSuccess</code>/<code>onError</code>), 0 type errors in every run: the call-site API is unchanged.</li>
+      <li>Synthetic specs shaped like a large real-world API's (inline item schemas, filter params, inline 401/403/404/409/422 bodies). The New variant hoists error bodies into shared aliases and adds a precomputed <code>Routes</code> map.</li>
+      <li>"New" is a prototype of the openapi-react type surface (<code>useQuery</code> + <code>useMutation</code>), not a finished library. TypeScript 7.0.2 <code>tsc --singleThreaded</code>. Check time is the best of 3 runs; instantiations are deterministic.</li>
+    </ul>
+
+    <details>
+      <summary>Table view</summary>
+      <table id="table"></table>
+    </details>
+  </div>
+</div>
+
+<script>
+// Measured by openapi-tsgen/bench/run.mjs on 2026-12-18.
+const DATA = [
+  { variant: "new", paths: 50, dtsLines: 5126, instantiations: 26669, checkMs: 99 },
+  { variant: "new", paths: 100, dtsLines: 10176, instantiations: 26669, checkMs: 95 },
+  { variant: "new", paths: 250, dtsLines: 25326, instantiations: 26669, checkMs: 105 },
+  { variant: "new", paths: 500, dtsLines: 50576, instantiations: 26669, checkMs: 109 },
+  { variant: "new", paths: 750, dtsLines: 75826, instantiations: 26669, checkMs: 100 },
+  { variant: "new", paths: 1000, dtsLines: 101076, instantiations: 26669, checkMs: 98 },
+  { variant: "new", paths: 1500, dtsLines: 151576, instantiations: 26669, checkMs: 99 },
+  { variant: "new", paths: 2000, dtsLines: 202076, instantiations: 26669, checkMs: 108 },
+  { variant: "new", paths: 3000, dtsLines: 303076, instantiations: 26669, checkMs: 107 },
+  { variant: "old", paths: 50, dtsLines: 7365, instantiations: 176655, checkMs: 281 },
+  { variant: "old", paths: 100, dtsLines: 14715, instantiations: 215305, checkMs: 292 },
+  { variant: "old", paths: 250, dtsLines: 36765, instantiations: 331255, checkMs: 523 },
+  { variant: "old", paths: 500, dtsLines: 73515, instantiations: 524505, checkMs: 657 },
+  { variant: "old", paths: 750, dtsLines: 110265, instantiations: 717755, checkMs: 900 },
+  { variant: "old", paths: 1000, dtsLines: 147015, instantiations: 911005, checkMs: 1108 },
+  { variant: "old", paths: 1500, dtsLines: 220515, instantiations: 1297505, checkMs: 1651 },
+  { variant: "old", paths: 2000, dtsLines: 294015, instantiations: 1684005, checkMs: 2653 },
+  { variant: "old", paths: 3000, dtsLines: 441015, instantiations: 2457005, checkMs: 4029 },
+];
+
+const SERIES = [
+  { key: "old", name: "Existing", color: "var(--series-2)" },
+  { key: "new", name: "New", color: "var(--series-1)" },
+];
+const METRICS = {
+  instantiations: { title: "Type instantiations", fmt: (v) => fmtCount(v), sub: "How much type work tsc does for the same 60 calls as the API grows." },
+  checkMs: { title: "Check time (ms)", fmt: (v) => `${Math.round(v).toLocaleString("en-US")} ms`, sub: "Wall-clock check time, single-threaded, for the same 60 calls as the API grows." },
+  dtsLines: { title: "Lines in api-types.d.ts", fmt: (v) => fmtCount(v), sub: "Size of the generated file (deduplicated error bodies in New)." },
+};
+const REFS = [
+  { paths: 192, label: "app A" },
+  { paths: 1480, label: "app B" },
+];
+
+const svg = document.getElementById("chart");
+const tip = document.getElementById("tip");
+const wrap = document.getElementById("wrap");
+const NS = "http://www.w3.org/2000/svg";
+const W = 900, H = 420, M = { top: 16, right: 92, bottom: 44, left: 64 };
+const pw = W - M.left - M.right, ph = H - M.top - M.bottom;
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+let metric = "instantiations";
+const xs = [...new Set(DATA.map((d) => d.paths))].sort((a, b) => a - b);
+const xMax = 3000;
+const x = (v) => M.left + (v / xMax) * pw;
+
+function fmtCount(v) {
+  if (v >= 1e6) return `${(v / 1e6).toFixed(v >= 1e7 ? 0 : 2).replace(/\.?0+$/, "")}M`;
+  if (v >= 1e3) return `${(v / 1e3).toFixed(v >= 1e5 ? 0 : 1).replace(/\.0$/, "")}k`;
+  return String(Math.round(v));
+}
+function niceMax(v) {
+  const p = 10 ** Math.floor(Math.log10(v));
+  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function el(name, attrs = {}, parent = svg) {
+  const n = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  parent.appendChild(n);
+  return n;
+}
+const rows = (key) => DATA.filter((d) => d.variant === key).sort((a, b) => a.paths - b.paths);
+
+function render() {
+  svg.replaceChildren();
+  const m = METRICS[metric];
+  document.getElementById("subtitle").textContent = m.sub;
+  const yMax = niceMax(Math.max(...DATA.map((d) => d[metric])));
+  const y = (v) => M.top + ph - (v / yMax) * ph;
+
+  // grid + y ticks
+  const g = el("g", { class: "grid" });
+  const yt = el("g", { class: "tick" });
+  for (let i = 0; i <= 5; i++) {
+    const v = (yMax / 5) * i, yy = y(v);
+    if (i > 0) el("line", { x1: M.left, x2: M.left + pw, y1: yy, y2: yy }, g);
+    el("text", { x: M.left - 8, y: yy + 4, "text-anchor": "end" }, yt).textContent =
+      metric === "checkMs" ? Math.round(v).toLocaleString("en-US") : fmtCount(v);
+  }
+  // x ticks
+  const xt = el("g", { class: "tick" });
+  for (let v = 0; v <= xMax; v += 500) {
+    el("text", { x: x(v), y: M.top + ph + 18, "text-anchor": "middle" }, xt).textContent = v.toLocaleString("en-US");
+  }
+  el("line", { class: "baseline", x1: M.left, x2: M.left + pw, y1: M.top + ph, y2: M.top + ph });
+  el("text", { class: "axis-title", x: M.left + pw / 2, y: H - 6, "text-anchor": "middle" }).textContent = "Number of paths in the spec";
+  el("text", { class: "axis-title", transform: `translate(14 ${M.top + ph / 2}) rotate(-90)`, "text-anchor": "middle" }).textContent = m.title;
+
+  // reference lines for the two real projects
+  const refs = el("g", { class: "ref" });
+  for (const r of REFS) {
+    el("line", { x1: x(r.paths), x2: x(r.paths), y1: M.top, y2: M.top + ph }, refs);
+    el("text", { x: x(r.paths) + 4, y: M.top + 10 }, refs).textContent = `${r.label} (${r.paths.toLocaleString("en-US")})`;
+  }
+
+  // lines, markers, end labels
+  for (const s of SERIES) {
+    const pts = rows(s.key);
+    el("path", { class: "line", stroke: s.color, d: pts.map((d, i) => `${i ? "L" : "M"}${x(d.paths)},${y(d[metric])}`).join("") });
+    for (const d of pts) el("circle", { class: "dot", cx: x(d.paths), cy: y(d[metric]), r: 4, fill: s.color });
+    const last = pts[pts.length - 1];
+    el("text", { class: "end-label", x: x(last.paths) + 10, y: y(last[metric]) + 4 }).textContent = s.name;
+  }
+
+  // crosshair + hit layer
+  const cross = el("line", { class: "crosshair", y1: M.top, y2: M.top + ph, opacity: 0 });
+  const hit = el("rect", { x: M.left, y: M.top, width: pw, height: ph, fill: "transparent" });
+  const show = (clientX) => {
+    const r = svg.getBoundingClientRect();
+    const sx = ((clientX - r.left) / r.width) * W;
+    const v = ((sx - M.left) / pw) * xMax;
+    const p = xs.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+    const o = DATA.find((d) => d.variant === "old" && d.paths === p);
+    const n = DATA.find((d) => d.variant === "new" && d.paths === p);
+    cross.setAttribute("x1", x(p)); cross.setAttribute("x2", x(p)); cross.setAttribute("opacity", 1);
+    tip.innerHTML = `<div class="t-head">${p.toLocaleString("en-US")} paths</div>` +
+      SERIES.map((s) => {
+        const d = s.key === "old" ? o : n;
+        return `<div class="row"><span class="k"><i class="swatch" style="background:${s.color}"></i>${s.name}</span><span class="v">${m.fmt(d[metric])}</span></div>`;
+      }).join("") +
+      `<div class="ratio">Existing is ${(o[metric] / n[metric]).toFixed(1)}× New</div>`;
+    const px = (x(p) / W) * r.width;
+    const tw = tip.offsetWidth;
+    tip.style.left = `${px + 12 + tw > r.width ? px - tw - 12 : px + 12}px`;
+    tip.style.top = `${(M.top / H) * r.height + 8}px`;
+    tip.style.opacity = 1;
+  };
+  hit.addEventListener("pointermove", (e) => show(e.clientX));
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); tip.style.opacity = 0; });
+}
+
+function renderTable() {
+  const t = document.getElementById("table");
+  const head = `<tr><th>Paths</th><th>Existing inst.</th><th>New inst.</th><th>Existing check</th><th>New check</th><th>Existing lines</th><th>New lines</th></tr>`;
+  const body = xs.map((p) => {
+    const o = DATA.find((d) => d.variant === "old" && d.paths === p);
+    const n = DATA.find((d) => d.variant === "new" && d.paths === p);
+    const c = (v) => v.toLocaleString("en-US");
+    return `<tr><td>${c(p)}</td><td>${c(o.instantiations)}</td><td>${c(n.instantiations)}</td><td>${c(o.checkMs)} ms</td><td>${c(n.checkMs)} ms</td><td>${c(o.dtsLines)}</td><td>${c(n.dtsLines)}</td></tr>`;
+  }).join("");
+  t.innerHTML = head + body;
+}
+
+document.querySelectorAll("[data-metric]").forEach((b) =>
+  b.addEventListener("click", () => {
+    metric = b.dataset.metric;
+    document.querySelectorAll("[data-metric]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+    render();
+  }),
+);
+render();
+renderTable();
+</script>
+</body>
+</html>

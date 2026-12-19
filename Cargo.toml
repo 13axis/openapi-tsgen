@@ -1,0 +1,35 @@
+[package]
+name = "openapi-tsgen"
+version = "0.1.0"
+edition = "2024"
+description = "OpenAPI 3.x to TypeScript generator, drop-in for openapi-typescript, with a precomputed Routes map"
+license = "MIT"
+repository = "https://github.com/13axis/openapi-tsgen"
+
+[dependencies]
+# spec parsing: key order matters (output follows spec order, like openapi-typescript)
+serde_json = { version = "1", features = ["preserve_order"] }
+# number text identical to JavaScript's Number#toString
+ryu-js = "1"
+
+# CLI tools
+clap = { version = "4", features = ["derive"] }
+mimalloc = "0.1"
+
+rustc-hash = "2"
+thiserror = "2"
+
+[dev-dependencies]
+insta = { version = "1", features = ["glob"] }
+divan = "0.1"
+
+[[bench]]
+name = "generate"
+harness = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
