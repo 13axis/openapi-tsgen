@@ -72,6 +72,7 @@ jobs:
             nodejs.org:443
             registry.npmjs.org:443
             api.osv.dev:443
+            tuf-repo-cdn.sigstore.dev:443
             ghcr.io:443
             pkg-containers.githubusercontent.com:443
             *.actions.githubusercontent.com:443
@@ -112,8 +113,8 @@ jobs:
           allowed-endpoints: >
             github.com:443
             api.github.com:443
-            ghcr.io:443
-            pkg-containers.githubusercontent.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
