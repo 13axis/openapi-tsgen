@@ -250,6 +250,8 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir -p release/binaries
+          # Artifacts lose file modes between jobs; restore the executable bit.
+          chmod 755 dist/*/openapi-tsgen*
           for dir in dist/*/; do
             platform="$(basename "$dir")"
             name="openapi-tsgen-$VERSION-$platform"
