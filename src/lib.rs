@@ -2,6 +2,7 @@
 //! (`paths`, `webhooks`, `components`, `$defs`, `operations`), followed by a `Routes` map
 //! that lets the openapi-react client type a call with plain indexed access.
 
+mod discriminator;
 mod error;
 pub mod js;
 mod pointer;
@@ -11,6 +12,7 @@ mod ts;
 
 use serde_json::{Map, Value};
 
+use crate::discriminator::Discriminators;
 use crate::transform::{Ctx, Footer};
 use crate::ts::{Member, Ty, Writer};
 
@@ -41,7 +43,9 @@ pub fn generate(spec: &str, options: &Options) -> Result<String, Error> {
 }
 
 pub fn generate_value(root: &Value, options: &Options) -> Result<String, Error> {
-    let spec = root.as_object().ok_or(Error::NotAnObject)?;
+    if !root.is_object() {
+        return Err(Error::NotAnObject);
+    }
     // openapi-typescript bundles the spec with Redocly first, which resolves every local $ref
     // in the document, used or not, and fails on one that points nowhere.
     let dangling = |map: &Map<String, Value>| {
@@ -52,19 +56,31 @@ pub fn generate_value(root: &Value, options: &Options) -> Result<String, Error> 
     if let Some(path) = find(root, &dangling) {
         return Err(Error::invalid(&path, "can't resolve $ref"));
     }
+    if let Some(error) = bad_discriminator_mapping(root) {
+        return Err(error);
+    }
+    // openapi-typescript then scans the discriminators, patching enum properties into the
+    // spec. Only a spec that has one needs the copy.
     let discriminator = |map: &Map<String, Value>| {
         map.get("discriminator")
             .and_then(|d| d.get("propertyName"))
             .is_some_and(pointer::truthy)
     };
-    if let Some(path) = find(root, &discriminator) {
-        return Err(Error::Unsupported {
-            path,
-            feature: "discriminator",
-        });
+    if find(root, &discriminator).is_some() {
+        let mut patched = root.clone();
+        let discriminators = discriminator::scan(&mut patched);
+        return transform(&patched, discriminators, options);
     }
+    transform(root, Discriminators::default(), options)
+}
 
-    let mut ctx = Ctx::new(root, options.default_non_nullable);
+fn transform(
+    root: &Value,
+    discriminators: Discriminators,
+    options: &Options,
+) -> Result<String, Error> {
+    let spec = root.as_object().ok_or(Error::NotAnObject)?;
+    let mut ctx = Ctx::new(root, options.default_non_nullable).with_discriminators(discriminators);
     let mut statements = Vec::new();
 
     let paths = match spec.get("paths") {
@@ -77,9 +93,14 @@ pub fn generate_value(root: &Value, options: &Options) -> Result<String, Error> 
         _ => None,
     };
     statements.push(Statement::root("webhooks", webhooks));
+    // Redocly's bundle step replaces a missing or falsy `components` with `{}`, so
+    // openapi-typescript prints the components interface, with `never` sections. An array is
+    // an object to it too; only a truthy primitive gives `Record<string, never>`.
     let components = match spec.get("components") {
         Some(Value::Object(components)) => Some(ctx.components(components)?),
-        _ => None,
+        Some(Value::Array(_)) => Some(ctx.components(&Map::new())?),
+        Some(value) if pointer::truthy(value) => None,
+        _ => Some(ctx.components(&Map::new())?),
     };
     statements.push(Statement::root("components", components));
     let defs = match spec.get("$defs") {
@@ -116,6 +137,64 @@ pub fn generate_value(root: &Value, options: &Options) -> Result<String, Error> 
         statement.write(&mut writer);
         writer.line();
     }
+    Ok(writer.finish())
+}
+
+/// Runs one openapi-typescript transform on a fragment of a spec and prints the result the way
+/// its tests do (`astToString`), for the conformance tests ported from its test suite
+/// (tests/upstream.rs). `kind` names the upstream transform; `root` is the document `$ref`s
+/// resolve against; `discriminators` is a `ctx.discriminators` (`{ objects, refsHandled }`)
+/// or null. Not a stable API.
+#[doc(hidden)]
+pub fn upstream_transform(
+    kind: &str,
+    given: &Value,
+    path: &str,
+    root: &Value,
+    discriminators: &Value,
+    default_non_nullable: bool,
+) -> Result<String, Error> {
+    let mut found = Discriminators::default();
+    if let Some(Value::Object(objects)) = discriminators.get("objects") {
+        found.objects = objects
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+    }
+    if let Some(Value::Array(handled)) = discriminators.get("refsHandled") {
+        found.refs_handled = handled.iter().map(js::to_string).collect();
+    }
+    let mut ctx = Ctx::new(root, default_non_nullable).with_discriminators(found);
+    let map = || given.as_object().ok_or(Error::NotAnObject);
+    let ty = match kind {
+        "schema" => ctx.schema(given, path)?,
+        "header" => ctx.header(given, path)?,
+        "path-item" => ctx.path_item(given, path)?,
+        "request-body" => ctx.request_body(given, path)?,
+        "response" => ctx.response(given, path)?,
+        "paths" => Ty::Object(ctx.paths(map()?)?),
+        "webhooks" => Ty::Object(ctx.webhooks(map()?)?),
+        "components" => Ty::Object(ctx.components(map()?)?),
+        // transformOperationObject returns its members, printed one per line, and reads the
+        // operation's own parameters as they are.
+        "operation" => {
+            let parameters = given
+                .get("parameters")
+                .and_then(Value::as_array)
+                .map_or(&[][..], Vec::as_slice);
+            let mut writer = Writer::default();
+            for member in ctx.operation(given, parameters, path)? {
+                writer.line();
+                writer.member(&member);
+            }
+            writer.line();
+            return Ok(writer.finish());
+        }
+        _ => panic!("unknown upstream transform {kind:?}"),
+    };
+    let mut writer = Writer::default();
+    writer.ty(&ty);
+    writer.line();
     Ok(writer.finish())
 }
 
@@ -166,10 +245,76 @@ impl Statement {
     }
 }
 
-/// The JSON pointer of the first object, in document order, that `matches`. Used to refuse
-/// specs before transforming them: `discriminator`, which openapi-typescript rewrites schemas
-/// around (it patches enums into the mapped schemas and wraps refs in `Omit`) and which is not
-/// ported yet, and $refs that resolve to nothing.
+/// The JSON pointer of the first object, in document order, that `matches`: a $ref that
+/// resolves to nothing, or a discriminator (whether the spec needs the scan at all).
+/// Redocly resolves every `discriminator.mapping` value as a `$ref` too, so a value that is not
+/// a local pointer to something fails: a plain schema name, an empty string, a dangling
+/// pointer. A value that is not a string makes openapi-typescript throw. A map reached as an
+/// entry of a name-to-schema map (`properties`, `schemas`, …) is a schema named
+/// `discriminator`, not a discriminator object, and is left alone.
+fn bad_discriminator_mapping(root: &Value) -> Option<Error> {
+    const NAMED: [&str; 5] = [
+        "properties",
+        "patternProperties",
+        "schemas",
+        "$defs",
+        "definitions",
+    ];
+    /// The failing value's path segments, innermost first (built only on the way out of a
+    /// failure, so the walk itself allocates nothing), and the message.
+    fn search(root: &Value, node: &Value, parent_key: &str) -> Option<(Vec<String>, &'static str)> {
+        let (key, (mut path, message)) = match node {
+            Value::Object(map) => {
+                if let Some(Value::Object(mapping)) = map
+                    .get("discriminator")
+                    .filter(|_| !NAMED.contains(&parent_key))
+                    .and_then(|d| d.get("mapping"))
+                {
+                    for (key, target) in js::entries(mapping) {
+                        let message = match target.as_str() {
+                            None => "discriminator mapping must be a string",
+                            Some(t)
+                                if !t.starts_with('#') || pointer::resolve(root, t).is_none() =>
+                            {
+                                "can't resolve $ref"
+                            }
+                            Some(_) => continue,
+                        };
+                        let path = vec![
+                            key.to_owned(),
+                            "mapping".to_owned(),
+                            "discriminator".to_owned(),
+                        ];
+                        return Some((path, message));
+                    }
+                }
+                map.iter().find_map(|(key, value)| {
+                    // A key inside a name-to-schema map is a name, not a parent key.
+                    let parent = if NAMED.contains(&parent_key) {
+                        ""
+                    } else {
+                        key.as_str()
+                    };
+                    Some((key.clone(), search(root, value, parent)?))
+                })?
+            }
+            Value::Array(items) => items
+                .iter()
+                .enumerate()
+                .find_map(|(i, value)| Some((i.to_string(), search(root, value, "")?)))?,
+            _ => return None,
+        };
+        path.push(key);
+        Some((path, message))
+    }
+    let (path, message) = search(root, root, "")?;
+    let at = path
+        .iter()
+        .rev()
+        .fold("#".to_owned(), |acc, segment| pointer::join(&acc, segment));
+    Some(Error::invalid(&at, message))
+}
+
 fn find(root: &Value, matches: &dyn Fn(&Map<String, Value>) -> bool) -> Option<String> {
     fn segments(
         node: &Value,

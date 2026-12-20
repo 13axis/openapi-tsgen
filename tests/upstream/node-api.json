@@ -1,0 +1,968 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/node-api.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "document",
+  "cases": [
+    {
+      "title": "input > string > YAML",
+      "at": "test/node-api.test.ts:14",
+      "defaultNonNullable": true,
+      "given": "openapi: \"3.1\"\ninfo:\n  title: test\n  version: 1.0",
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "a spec file path"
+    },
+    {
+      "title": "input > string > JSON",
+      "at": "test/node-api.test.ts:36",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "test",
+          "version": "1.0"
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "input > string > URL",
+      "at": "test/node-api.test.ts:58",
+      "defaultNonNullable": true,
+      "given": "https://raw.githubusercontent.com/Redocly/redocly-cli/13e753a4ca008293dab212ad3b70109166bf93c5/__tests__/lint/oas3.1/openapi.yaml",
+      "want": {
+        "$file": "simple-example.ts"
+      },
+      "unsupported": "a snapshot file, a spec file path"
+    },
+    {
+      "title": "input > URL > remote",
+      "at": "test/node-api.test.ts:67",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "https://raw.githubusercontent.com/Redocly/redocly-cli/13e753a4ca008293dab212ad3b70109166bf93c5/__tests__/lint/oas3.1/openapi.yaml"
+      },
+      "want": {
+        "$file": "simple-example.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "input > URL > local",
+      "at": "test/node-api.test.ts:77",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./simple-example.yaml"
+      },
+      "want": {
+        "$file": "simple-example.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "input > object",
+      "at": "test/node-api.test.ts:85",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "test",
+          "version": "1.0"
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "input > buffer",
+      "at": "test/node-api.test.ts:107",
+      "unsupported": "a call to Buffer.from"
+    },
+    {
+      "title": "options > exportType > false",
+      "at": "test/node-api.test.ts:129",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "User": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        User: {\n            name: string;\n            email: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "options > exportType > true",
+      "at": "test/node-api.test.ts:169",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "User": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport type components = {\n    schemas: {\n        User: {\n            name: string;\n            email: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n};\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "option exportType"
+    },
+    {
+      "title": "options > pathParamsAsTypes > false",
+      "at": "test/node-api.test.ts:208",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/user/{user_id}": {
+            "get": {
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path"
+                }
+              ]
+            },
+            "put": {
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/user/{user_id}\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    user_id: string;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        put: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    user_id: string;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "options > pathParamsAsTypes > true",
+      "at": "test/node-api.test.ts:279",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/user/{user_id}": {
+            "get": {
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path"
+                }
+              ]
+            },
+            "put": {
+              "parameters": [
+                {
+                  "name": "user_id",
+                  "in": "path"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    [path: `/user/${string}`]: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    user_id: string;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        put: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    user_id: string;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "option pathParamsAsTypes"
+    },
+    {
+      "title": "options > transform",
+      "at": "test/node-api.test.ts:350",
+      "unsupported": "option transform"
+    },
+    {
+      "title": "options > transform with schema object",
+      "at": "test/node-api.test.ts:391",
+      "unsupported": "option transform"
+    },
+    {
+      "title": "options > transform with blob",
+      "at": "test/node-api.test.ts:430",
+      "unsupported": "option transform"
+    },
+    {
+      "title": "options > transform with optional blob property",
+      "at": "test/node-api.test.ts:478",
+      "unsupported": "option transform"
+    },
+    {
+      "title": "options > postTransform",
+      "at": "test/node-api.test.ts:534",
+      "unsupported": "option postTransform"
+    },
+    {
+      "title": "options > transformProperty > JSDoc validation annotations",
+      "at": "test/node-api.test.ts:608",
+      "unsupported": "option transformProperty"
+    },
+    {
+      "title": "options > transformProperty > no-op when returning undefined",
+      "at": "test/node-api.test.ts:716",
+      "unsupported": "option transformProperty"
+    },
+    {
+      "title": "options > enum",
+      "at": "test/node-api.test.ts:765",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/url": {
+            "get": {
+              "parameters": [
+                {
+                  "name": "status",
+                  "in": "query",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            },
+            "ErrorCode": {
+              "type": "number",
+              "enum": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ]
+            },
+            "XEnumVarnames": {
+              "type": "number",
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "x-enum-varnames": [
+                "Success",
+                "Warning",
+                "Error"
+              ],
+              "x-enum-descriptions": [
+                "Used when the status of something is successful",
+                "Used when the status of something has a warning",
+                "Used when the status of something has an error"
+              ]
+            },
+            "XEnumNames": {
+              "type": "number",
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "x-enumNames": [
+                "Uno",
+                "Dos",
+                "Tres"
+              ],
+              "x-enumDescriptions": [
+                "El número uno",
+                "El número dos",
+                "El número tres"
+              ]
+            },
+            "InvalidPropertyNameChars": {
+              "type": "string",
+              "enum": [
+                "=",
+                "!=",
+                ">",
+                "~",
+                "^",
+                "TE=ST"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/url\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: {\n                    status?: PathsUrlGetParametersQueryStatus;\n                };\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        /** @enum {string} */\n        Status: Status;\n        /** @enum {number} */\n        ErrorCode: ErrorCode;\n        /** @enum {number} */\n        XEnumVarnames: XEnumVarnames;\n        /** @enum {number} */\n        XEnumNames: XEnumNames;\n        /** @enum {string} */\n        InvalidPropertyNameChars: InvalidPropertyNameChars;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport enum PathsUrlGetParametersQueryStatus {\n    active = \"active\",\n    inactive = \"inactive\"\n}\nexport enum Status {\n    active = \"active\",\n    inactive = \"inactive\"\n}\nexport enum ErrorCode {\n    Value100 = 100,\n    Value101 = 101,\n    Value102 = 102,\n    Value103 = 103,\n    Value104 = 104,\n    Value105 = 105\n}\nexport enum XEnumVarnames {\n    // Used when the status of something is successful\n    Success = 0,\n    // Used when the status of something has a warning\n    Warning = 1,\n    // Used when the status of something has an error\n    Error = 2\n}\nexport enum XEnumNames {\n    // El número uno\n    Uno = 1,\n    // El número dos\n    Dos = 2,\n    // El número tres\n    Tres = 3\n}\nexport enum InvalidPropertyNameChars {\n    \"=\" = \"=\",\n    \"!=\" = \"!=\",\n    \">\" = \">\",\n    \"~\" = \"~\",\n    \"^\" = \"^\",\n    TE_ST = \"TE=ST\"\n}\nexport type operations = Record<string, never>;",
+      "unsupported": "option enum"
+    },
+    {
+      "title": "options > enumValues",
+      "at": "test/node-api.test.ts:914",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/url": {
+            "get": {
+              "parameters": [
+                {
+                  "name": "status",
+                  "in": "query",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            },
+            "ErrorCode": {
+              "type": "number",
+              "enum": [
+                100,
+                101,
+                102,
+                103,
+                104,
+                105
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/url\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: {\n                    status?: \"active\" | \"inactive\";\n                };\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        /** @enum {string} */\n        Status: \"active\" | \"inactive\";\n        /** @enum {number} */\n        ErrorCode: 100 | 101 | 102 | 103 | 104 | 105;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const pathsUrlGetParametersQueryStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>[\"/url\"][\"get\"][\"parameters\"][\"query\"][\"status\"]> = [\"active\", \"inactive\"];\nexport const statusValues: ReadonlyArray<FlattenedDeepRequired<components>[\"schemas\"][\"Status\"]> = [\"active\", \"inactive\"];\nexport const errorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>[\"schemas\"][\"ErrorCode\"]> = [100, 101, 102, 103, 104, 105];\nexport type operations = Record<string, never>;",
+      "unsupported": "option enumValues"
+    },
+    {
+      "title": "options > enumValues with record types",
+      "at": "test/node-api.test.ts:1008",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "ComplexEditKeyDto": {
+              "type": "object",
+              "properties": {
+                "states": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "enum": [
+                      "TRANSLATED",
+                      "REVIEWED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        ComplexEditKeyDto: {\n            states?: {\n                [key: string]: \"TRANSLATED\" | \"REVIEWED\";\n            };\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const complexEditKeyDtoStatesValues: ReadonlyArray<FlattenedDeepRequired<components>[\"schemas\"][\"ComplexEditKeyDto\"][\"states\"][string]> = [\"TRANSLATED\", \"REVIEWED\"];\nexport type operations = Record<string, never>;",
+      "unsupported": "option enumValues"
+    },
+    {
+      "title": "options > enumValues with unions",
+      "at": "test/node-api.test.ts:1061",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1.0",
+        "info": {
+          "title": "API Portal",
+          "version": "1.0.0",
+          "description": "This is the **Analytics API** description"
+        },
+        "paths": {
+          "/analytics/data": {
+            "get": {
+              "operationId": "analytics.data",
+              "tags": [
+                "Analytics"
+              ],
+              "responses": {
+                "400": {
+                  "description": "",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "enum": [
+                                  "Bad request. (InvalidFilterException)"
+                                ]
+                              },
+                              "errors": {
+                                "type": "object",
+                                "properties": {
+                                  "filters": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "filters"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "errors"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "enum": [
+                                  "Bad request. (InvalidDimensionException)"
+                                ]
+                              },
+                              "errors": {
+                                "type": "object",
+                                "properties": {
+                                  "dimensions": {
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "string"
+                                      }
+                                    ],
+                                    "minItems": 1,
+                                    "maxItems": 1,
+                                    "additionalItems": false
+                                  }
+                                },
+                                "required": [
+                                  "dimensions"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "errors"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "enum": [
+                                  "Bad request. (InvalidMetricException)"
+                                ]
+                              },
+                              "errors": {
+                                "type": "object",
+                                "properties": {
+                                  "metrics": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "metrics"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "message",
+                              "errors"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/analytics/data\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: operations[\"analytics.data\"];\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport interface operations {\n    \"analytics.data\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            400: {\n                headers: {\n                    [name: string]: unknown;\n                };\n                content: {\n                    \"application/json\": {\n                        /** @enum {string} */\n                        message: \"Bad request. (InvalidFilterException)\";\n                        errors: {\n                            filters: string;\n                        };\n                    } | {\n                        /** @enum {string} */\n                        message: \"Bad request. (InvalidDimensionException)\";\n                        errors: {\n                            dimensions: [\n                                string\n                            ];\n                        };\n                    } | {\n                        /** @enum {string} */\n                        message: \"Bad request. (InvalidMetricException)\";\n                        errors: {\n                            metrics: string;\n                        };\n                    };\n                };\n            };\n        };\n    };\n}\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const pathsAnalyticsDataGetResponses400ContentApplicationJsonAnyOf0MessageValues: ReadonlyArray<Extract<FlattenedDeepRequired<paths>[\"/analytics/data\"][\"get\"][\"responses\"][\"400\"][\"content\"][\"application/json\"], {\n    message: unknown;\n}>[\"message\"]> = [\"Bad request. (InvalidFilterException)\"];\nexport const pathsAnalyticsDataGetResponses400ContentApplicationJsonAnyOf1MessageValues: ReadonlyArray<Extract<FlattenedDeepRequired<paths>[\"/analytics/data\"][\"get\"][\"responses\"][\"400\"][\"content\"][\"application/json\"], {\n    message: unknown;\n}>[\"message\"]> = [\"Bad request. (InvalidDimensionException)\"];\nexport const pathsAnalyticsDataGetResponses400ContentApplicationJsonAnyOf2MessageValues: ReadonlyArray<Extract<FlattenedDeepRequired<paths>[\"/analytics/data\"][\"get\"][\"responses\"][\"400\"][\"content\"][\"application/json\"], {\n    message: unknown;\n}>[\"message\"]> = [\"Bad request. (InvalidMetricException)\"];",
+      "unsupported": "option enumValues"
+    },
+    {
+      "title": "options > dedupeEnums",
+      "at": "test/node-api.test.ts:1247",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/url": {
+            "get": {
+              "parameters": [
+                {
+                  "name": "status",
+                  "in": "query",
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "Status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            },
+            "StatusReverse": {
+              "type": "string",
+              "enum": [
+                "inactive",
+                "active"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/url\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: {\n                    status?: PathsUrlGetParametersQueryStatus;\n                };\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        /** @enum {string} */\n        Status: PathsUrlGetParametersQueryStatus;\n        /** @enum {string} */\n        StatusReverse: PathsUrlGetParametersQueryStatus;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport enum PathsUrlGetParametersQueryStatus {\n    active = \"active\",\n    inactive = \"inactive\"\n}\nexport type operations = Record<string, never>;",
+      "unsupported": "option enum, option dedupeEnums"
+    },
+    {
+      "title": "snapshot > GitHub",
+      "at": "test/node-api.test.ts:1334",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./github-api.yaml"
+      },
+      "want": {
+        "$file": "./github-api.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "snapshot > GitHub (next)",
+      "at": "test/node-api.test.ts:1343",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./github-api-next.yaml"
+      },
+      "want": {
+        "$file": "./github-api-next.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "snapshot > Octokit GHES 3.6 Diff to API",
+      "at": "test/node-api.test.ts:1352",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./octokit-ghes-3.6-diff-to-api.json"
+      },
+      "want": {
+        "$file": "./octokit-ghes-3.6-diff-to-api.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "snapshot > Stripe",
+      "at": "test/node-api.test.ts:1361",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./stripe-api.yaml"
+      },
+      "want": {
+        "$file": "./stripe-api.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "snapshot > DigitalOcean",
+      "at": "test/node-api.test.ts:1370",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./digital-ocean-api/DigitalOcean-public.v2.yaml"
+      },
+      "want": {
+        "$file": "./digital-ocean-api.ts"
+      },
+      "unsupported": "a spec file (YAML), a snapshot file"
+    },
+    {
+      "title": "options > enumValues with request body enum",
+      "at": "test/node-api.test.ts:1379",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/test": {
+            "get": {
+              "requestBody": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "inactive"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "OK"
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/test\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: {\n                content: {\n                    \"application/json\": {\n                        /** @enum {string} */\n                        status?: \"active\" | \"inactive\";\n                    };\n                };\n            };\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content?: never;\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const pathsTestGetRequestBodyContentApplicationJsonStatusValues: ReadonlyArray<FlattenedDeepRequired<paths>[\"/test\"][\"get\"][\"requestBody\"][\"content\"][\"application/json\"][\"status\"]> = [\"active\", \"inactive\"];\nexport type operations = Record<string, never>;",
+      "unsupported": "option enumValues"
+    },
+    {
+      "title": "options > enumValues with nested union types",
+      "at": "test/node-api.test.ts:1477",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Resource": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "type"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "simple"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "complex"
+                            ]
+                          },
+                          "nested": {
+                            "type": "object",
+                            "required": [
+                              "code"
+                            ],
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "a",
+                                  "b"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Resource: {\n            items?: ({\n                id: string;\n            } & ({\n                /** @enum {string} */\n                type?: \"simple\";\n            } | {\n                /** @enum {string} */\n                type?: \"complex\";\n                nested?: {\n                    /** @enum {string} */\n                    code: \"a\" | \"b\";\n                };\n            }))[];\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const resourceItemsOneOf0TypeValues: ReadonlyArray<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"items\"], {\n    type: unknown;\n}>[\"type\"]> = [\"simple\"];\nexport const resourceItemsOneOf1TypeValues: ReadonlyArray<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"items\"], {\n    type: unknown;\n}>[\"type\"]> = [\"complex\"];\nexport const resourceItemsOneOf1NestedCodeValues: ReadonlyArray<Extract<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"items\"], {\n    nested: unknown;\n}>[\"nested\"], {\n    code: unknown;\n}>[\"code\"]> = [\"a\", \"b\"];\nexport type operations = Record<string, never>;",
+      "unsupported": "option enumValues"
+    },
+    {
+      "title": "options > enumValues with same property different inner schemas",
+      "at": "test/node-api.test.ts:1581",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Resource": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "nested": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "simple"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "nested"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "nested": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "a",
+                                  "b"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "nested"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Resource: {\n            items?: ({\n                nested: {\n                    /** @enum {string} */\n                    type: \"simple\";\n                };\n            } | {\n                nested: {\n                    /** @enum {string} */\n                    code: \"a\" | \"b\";\n                };\n            })[];\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const resourceItemsOneOf0NestedTypeValues: ReadonlyArray<Extract<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"items\"], {\n    nested: unknown;\n}>[\"nested\"], {\n    type: unknown;\n}>[\"type\"]> = [\"simple\"];\nexport const resourceItemsOneOf1NestedCodeValues: ReadonlyArray<Extract<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"items\"], {\n    nested: unknown;\n}>[\"nested\"], {\n    code: unknown;\n}>[\"code\"]> = [\"a\", \"b\"];\nexport type operations = Record<string, never>;",
+      "unsupported": "option enumValues"
+    },
+    {
+      "title": "options > enumValues with deeply nested unions",
+      "at": "test/node-api.test.ts:1680",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Resource": {
+              "type": "object",
+              "properties": {
+                "outer": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "typeA"
+                          ]
+                        },
+                        "inner": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "variant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "v1"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "variant"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "variant": {
+                                  "type": "string",
+                                  "enum": [
+                                    "v2"
+                                  ]
+                                },
+                                "deep": {
+                                  "type": "object",
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "enum": [
+                                        "x",
+                                        "y"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "code"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "variant"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "typeB"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Resource: {\n            outer?: {\n                /** @enum {string} */\n                kind: \"typeA\";\n                inner?: {\n                    /** @enum {string} */\n                    variant: \"v1\";\n                } | {\n                    /** @enum {string} */\n                    variant: \"v2\";\n                    deep?: {\n                        /** @enum {string} */\n                        code: \"x\" | \"y\";\n                    };\n                };\n            } | {\n                /** @enum {string} */\n                kind: \"typeB\";\n            };\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype FlattenedDeepRequired<T> = {\n    [K in keyof T]-?: FlattenedDeepRequired<T[K] extends unknown[] | undefined | null ? Extract<T[K], unknown[]>[number] : T[K]>;\n};\ntype ReadonlyArray<T> = [\n    Exclude<T, undefined>\n] extends [\n    unknown[]\n] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;\nexport const resourceOuterOneOf0KindValues: ReadonlyArray<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"outer\"], {\n    kind: unknown;\n}>[\"kind\"]> = [\"typeA\"];\nexport const resourceOuterOneOf0InnerOneOf0VariantValues: ReadonlyArray<Extract<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"outer\"], {\n    inner: unknown;\n}>[\"inner\"], {\n    variant: unknown;\n}>[\"variant\"]> = [\"v1\"];\nexport const resourceOuterOneOf0InnerOneOf1VariantValues: ReadonlyArray<Extract<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"outer\"], {\n    inner: unknown;\n}>[\"inner\"], {\n    variant: unknown;\n}>[\"variant\"]> = [\"v2\"];\nexport const resourceOuterOneOf0InnerOneOf1DeepCodeValues: ReadonlyArray<Extract<Extract<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"outer\"], {\n    inner: unknown;\n}>[\"inner\"], {\n    deep: unknown;\n}>[\"deep\"], {\n    code: unknown;\n}>[\"code\"]> = [\"x\", \"y\"];\nexport const resourceOuterOneOf1KindValues: ReadonlyArray<Extract<FlattenedDeepRequired<components>[\"schemas\"][\"Resource\"][\"outer\"], {\n    kind: unknown;\n}>[\"kind\"]> = [\"typeB\"];\nexport type operations = Record<string, never>;",
+      "unsupported": "option enumValues"
+    }
+  ]
+}

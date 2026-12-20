@@ -1,0 +1,191 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "discriminators", "version": "1.0.0" },
+  "paths": {
+    "/pets": {
+      "get": {
+        "operationId": "listPets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pet" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  { "$ref": "#/components/schemas/Cat" },
+                  { "$ref": "#/components/schemas/Dog" }
+                ],
+                "discriminator": { "propertyName": "petType" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Pet" },
+                    { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shapes": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Shape" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Pet": {
+        "type": "object",
+        "required": ["petType"],
+        "properties": {
+          "petType": { "type": "string" },
+          "name": { "type": "string" }
+        },
+        "discriminator": {
+          "propertyName": "petType",
+          "mapping": {
+            "cat": "#/components/schemas/Cat",
+            "dog": "#/components/schemas/Dog",
+            "puppy": "#/components/schemas/Dog",
+            "lizard": "#/components/schemas/Lizard"
+          }
+        }
+      },
+      "Cat": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Pet" },
+          { "type": "object", "properties": { "meows": { "type": "boolean" } } }
+        ]
+      },
+      "Dog": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Pet" },
+          { "type": "object", "properties": { "barks": { "type": "boolean" } } }
+        ]
+      },
+      "Lizard": {
+        "allOf": [{ "$ref": "#/components/schemas/Pet" }],
+        "required": ["name"],
+        "properties": { "scales": { "type": "integer" } }
+      },
+      "Puppy": {
+        "description": "A grandchild: inherits Pet's discriminator through Dog.",
+        "allOf": [
+          { "$ref": "#/components/schemas/Dog" },
+          { "type": "object", "properties": { "ageWeeks": { "type": "integer" } } }
+        ]
+      },
+      "Shape": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/Circle" },
+          { "$ref": "#/components/schemas/Square" },
+          { "$ref": "#/components/schemas/Triangle" }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": { "round": "#/components/schemas/Circle" }
+        }
+      },
+      "Circle": {
+        "type": "object",
+        "required": ["radius"],
+        "properties": {
+          "kind": { "type": "string", "description": "What shape it is." },
+          "radius": { "type": "number" }
+        }
+      },
+      "Square": {
+        "type": "object",
+        "properties": { "side": { "type": "number" } }
+      },
+      "Triangle": {
+        "allOf": [
+          { "type": "object", "properties": { "base": { "type": "number" } } }
+        ]
+      },
+      "Vehicle": {
+        "anyOf": [
+          { "$ref": "#/components/schemas/Car" },
+          { "$ref": "#/components/schemas/Boat" }
+        ],
+        "discriminator": { "propertyName": "vehicleType" }
+      },
+      "Car": {
+        "type": "object",
+        "properties": { "vehicleType": { "type": "string" }, "wheels": { "type": "integer" } }
+      },
+      "Boat": {
+        "anyOf": [{ "$ref": "#/components/schemas/Vehicle" }],
+        "properties": { "sails": { "type": "integer" } }
+      },
+      "Event": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "type": "string" } },
+        "discriminator": { "propertyName": "type" }
+      },
+      "Click": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Event" },
+          { "type": "object", "properties": { "x": { "type": "number" } } }
+        ]
+      },
+      "Mixed": {
+        "allOf": [
+          { "type": "object", "properties": { "a": { "type": "string" } } },
+          { "$ref": "#/components/schemas/Unrelated" },
+          { "$ref": "#/components/schemas/Event" }
+        ]
+      },
+      "Unrelated": {
+        "type": "object",
+        "properties": { "b": { "type": "string" } }
+      },
+      "Inline": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": { "variant": { "type": "string" } },
+            "discriminator": { "propertyName": "variant" }
+          },
+          { "type": "object", "properties": { "c": { "type": "string" } } }
+        ]
+      },
+      "Weird~Name/Here": {
+        "allOf": [{ "$ref": "#/components/schemas/Event" }]
+      }
+    }
+  }
+}

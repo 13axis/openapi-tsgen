@@ -30,18 +30,43 @@ the TypeScript checker; its canary fails if the types ever collapse to `any`.
 |---|---|---|---|---|
 | a production API (192 paths) | 1.7 s (7.13.0) | 0.13 s | identical | 267/267 routes, fetch 0.17 |
 | a production API (1,480 paths) | 6.9–11 s (7.10.1, 7.13.0) | 0.3–1.0 s | identical | 1,776/1,776 routes, fetch 0.13.8 |
-| `tests/fixtures/features.json` | | | identical with both versions, both `defaultNonNullable` settings | |
-| 41 more production specs | 7.6.1 – 7.13.0, each app's own | | 39 identical; 1 refused by both (dangling `$ref`); 1 refused here (`discriminator`) | 38/39 against each app's own openapi-fetch, after the app's own post-processing; 1 differs on 3 `Record<string, never>` bodies (0.17's `Writable` also takes `{ key: undefined }`) |
+| `tests/fixtures/features.json`, `tests/fixtures/discriminators.json` | 7.10.1, 7.13.0 | | identical with both versions, both `defaultNonNullable` settings | discriminators: every route, fetch 0.17 |
+| 41 more production specs | 7.6.1 – 7.13.0, each app's own | | 39 identical; 1 refused by both (dangling `$ref`); 1 with `discriminator`, identical with 7.10.1 and 7.13.0 (its own 7.7.1 isn't installed) | 38/39 against each app's own openapi-fetch, after the app's own post-processing; 1 differs on 3 `Record<string, never>` bodies (0.17's `Writable` also takes `{ key: undefined }`). The `discriminator` spec: 108/108 routes, fetch 0.17 |
+
+### openapi-typescript's own test cases
+
+`cargo test --test upstream` runs openapi-typescript 7.13.0's table-driven tests: each
+case's `given` spec or fragment must produce its `want` TypeScript byte for byte.
+
+- 201 cases: 126 pass; none are listed in `tests/upstream/expected-failures.txt`.
+- 75 are skipped and counted by reason: options this generator doesn't have (`enum`,
+  `immutable`, `transform`, `alphabetize`…), YAML input, and cases checked against snapshot
+  files.
+- The test fails on any unlisted mismatch, and on a listed case that starts to pass.
+
+The cases live in `tests/upstream/*.json` (MIT, see `tests/upstream/LICENSE`). To extract
+them again from a checkout of openapi-typescript, which only parses its test files and runs
+none of its code:
+
+```sh
+TYPESCRIPT=<node_modules/typescript> node compat/upstream-extract.mjs <openapi-typescript repo>
+```
 
 ## Not supported yet
 
 These fail with an error rather than produce different output:
 
-- `discriminator` (planned);
 - external `$ref`s;
 - duplicate `operationId`s, for which openapi-typescript would print a `.d.ts` that does not
   compile.
 
 A local `$ref` that resolves to nothing is an error, used or not, as in openapi-typescript.
+So is a `discriminator.mapping` value that isn't a local `#/…` ref to something: its Redocly
+step resolves mapping values as refs, so a plain schema name (`"dog": "Dog"`) fails there too,
+though OpenAPI allows it.
+
+`discriminator` works as in openapi-typescript:
+- schemas a discriminator maps to get the property as a required enum of their values;
+- `allOf` children declare `propertyName: "Value"` and `Omit<>` it from the parent.
 
 Specs are read as JSON; YAML is not supported.

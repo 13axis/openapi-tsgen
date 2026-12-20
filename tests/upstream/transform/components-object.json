@@ -1,0 +1,667 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/components-object.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "components",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/components-object.test.ts:14",
+      "root": {
+        "components": {
+          "requestBodies": {
+            "UploadUser": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "email"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "String": {
+            "type": "string"
+          },
+          "Error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "OK": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "NoContent": {
+            "description": "No Content"
+          },
+          "ErrorResponse": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": {
+          "Search": {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "requestBodies": {
+          "UploadUser": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "examples": {
+          "ExampleObject": {
+            "value": {
+              "name": "Example",
+              "$ref": "foo.yml#/components/schemas/Bar"
+            }
+          }
+        },
+        "headers": {
+          "Auth": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "pathItems": {
+          "UploadUser": {
+            "get": {
+              "requestBody": {
+                "$ref": "#/components/requestBodies/UploadUser"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        String: string;\n        Error: {\n            code: string;\n            message: string;\n        };\n    };\n    responses: {\n        /** @description OK */\n        OK: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content: {\n                \"text/html\": string;\n            };\n        };\n        /** @description No Content */\n        NoContent: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content?: never;\n        };\n        ErrorResponse: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content: {\n                \"application/json\": components[\"schemas\"][\"Error\"];\n            };\n        };\n    };\n    parameters: {\n        Search: string;\n    };\n    requestBodies: {\n        UploadUser: {\n            content: {\n                \"application/json\": {\n                    email: string;\n                };\n            };\n        };\n    };\n    headers: {\n        Auth: string;\n    };\n    pathItems: {\n        UploadUser: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            get: {\n                parameters: {\n                    query?: never;\n                    header?: never;\n                    path?: never;\n                    cookie?: never;\n                };\n                requestBody?: components[\"requestBodies\"][\"UploadUser\"];\n                responses: never;\n            };\n            put?: never;\n            post?: never;\n            delete?: never;\n            options?: never;\n            head?: never;\n            patch?: never;\n            trace?: never;\n        };\n    };\n}"
+    },
+    {
+      "title": "all optional parameters",
+      "at": "test/transform/components-object.test.ts:186",
+      "defaultNonNullable": true,
+      "given": {
+        "parameters": {
+          "myParam": {
+            "name": "myParam",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          "myParam2": {
+            "name": "myParam2",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: never;\n    responses: never;\n    parameters: {\n        myParam: string;\n        myParam2: string;\n    };\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}"
+    },
+    {
+      "title": "options > alphabetize: true",
+      "at": "test/transform/components-object.test.ts:218",
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "Gamma": {
+            "type": "object",
+            "properties": {
+              "1": {
+                "type": "boolean"
+              },
+              "2": {
+                "type": "boolean"
+              },
+              "10": {
+                "type": "boolean"
+              }
+            }
+          },
+          "Beta": {
+            "type": "object",
+            "properties": {
+              "b": {
+                "type": "boolean"
+              },
+              "c": {
+                "type": "boolean"
+              },
+              "a": {
+                "type": "boolean"
+              }
+            }
+          },
+          "Alpha": {
+            "type": "object",
+            "properties": {
+              "z": {
+                "type": "boolean"
+              },
+              "a": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        Alpha: {\n            a?: boolean;\n            z?: boolean;\n        };\n        Beta: {\n            a?: boolean;\n            b?: boolean;\n            c?: boolean;\n        };\n        Gamma: {\n            1?: boolean;\n            2?: boolean;\n            10?: boolean;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}",
+      "unsupported": "option alphabetize"
+    },
+    {
+      "title": "options > immutable: true",
+      "at": "test/transform/components-object.test.ts:274",
+      "root": {
+        "components": {
+          "requestBodies": {
+            "UploadUser": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "email"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "String": {
+            "type": "string"
+          },
+          "Error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "OK": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "NoContent": {
+            "description": "No Content"
+          },
+          "ErrorResponse": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": {
+          "Search": {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "requestBodies": {
+          "UploadUser": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "Auth": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "pathItems": {
+          "UploadUser": {
+            "get": {
+              "requestBody": {
+                "$ref": "#/components/requestBodies/UploadUser"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        readonly String: string;\n        readonly Error: {\n            readonly code: string;\n            readonly message: string;\n        };\n    };\n    responses: {\n        /** @description OK */\n        readonly OK: {\n            headers: {\n                readonly [name: string]: unknown;\n            };\n            content: {\n                readonly \"text/html\": string;\n            };\n        };\n        /** @description No Content */\n        readonly NoContent: {\n            headers: {\n                readonly [name: string]: unknown;\n            };\n            content?: never;\n        };\n        readonly ErrorResponse: {\n            headers: {\n                readonly [name: string]: unknown;\n            };\n            content: {\n                readonly \"application/json\": components[\"schemas\"][\"Error\"];\n            };\n        };\n    };\n    parameters: {\n        readonly Search: string;\n    };\n    requestBodies: {\n        readonly UploadUser: {\n            readonly content: {\n                readonly \"application/json\": {\n                    readonly email: string;\n                };\n            };\n        };\n    };\n    headers: {\n        readonly Auth: string;\n    };\n    pathItems: {\n        readonly UploadUser: {\n            readonly parameters: {\n                readonly query?: never;\n                readonly header?: never;\n                readonly path?: never;\n                readonly cookie?: never;\n            };\n            readonly get: {\n                readonly parameters: {\n                    readonly query?: never;\n                    readonly header?: never;\n                    readonly path?: never;\n                    readonly cookie?: never;\n                };\n                readonly requestBody?: components[\"requestBodies\"][\"UploadUser\"];\n                readonly responses: never;\n            };\n            readonly put?: never;\n            readonly post?: never;\n            readonly delete?: never;\n            readonly options?: never;\n            readonly head?: never;\n            readonly patch?: never;\n            readonly trace?: never;\n        };\n    };\n}",
+      "unsupported": "option immutable"
+    },
+    {
+      "title": "options > excludeDeprecated: true",
+      "at": "test/transform/components-object.test.ts:438",
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "Alpha": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "boolean",
+                "deprecated": true
+              },
+              "z": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        Alpha: {\n            z?: boolean;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}",
+      "unsupported": "option excludeDeprecated"
+    },
+    {
+      "title": "options > rootTypes: true",
+      "at": "test/transform/components-object.test.ts:467",
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "SomeType": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "Some-Type": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "Some.Type": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "Some/Type": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "1Type": {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          "Error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "OK": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "NoContent": {
+            "description": "No Content"
+          },
+          "ErrorResponse": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "SomeType": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SomeType"
+                }
+              }
+            }
+          }
+        },
+        "parameters": {
+          "Search": {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "requestBodies": {
+          "UploadUser": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "examples": {
+          "ExampleObject": {
+            "value": {
+              "name": "Example",
+              "$ref": "foo.yml#/components/schemas/Bar"
+            }
+          }
+        },
+        "headers": {
+          "Auth": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "pathItems": {
+          "UploadUser": {
+            "get": {
+              "requestBody": {
+                "$ref": "#/components/requestBodies/UploadUser"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        SomeType: {\n            name: string;\n            url: string;\n        };\n        \"Some-Type\": {\n            name: string;\n            url: string;\n        };\n        \"Some.Type\": {\n            name: string;\n            url: string;\n        };\n        \"Some/Type\": {\n            name: string;\n            url: string;\n        };\n        \"1Type\": {\n            value: string;\n        };\n        Error: {\n            code: string;\n            message: string;\n        };\n    };\n    responses: {\n        /** @description OK */\n        OK: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content: {\n                \"text/html\": string;\n            };\n        };\n        /** @description No Content */\n        NoContent: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content?: never;\n        };\n        ErrorResponse: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content: {\n                \"application/json\": components[\"schemas\"][\"Error\"];\n            };\n        };\n        SomeType: {\n            headers: {\n                [name: string]: unknown;\n            };\n            content: {\n                \"application/json\": components[\"schemas\"][\"SomeType\"];\n            };\n        };\n    };\n    parameters: {\n        Search: string;\n    };\n    requestBodies: {\n        UploadUser: {\n            content: {\n                \"application/json\": {\n                    email: string;\n                };\n            };\n        };\n    };\n    headers: {\n        Auth: string;\n    };\n    pathItems: {\n        UploadUser: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            get: {\n                parameters: {\n                    query?: never;\n                    header?: never;\n                    path?: never;\n                    cookie?: never;\n                };\n                requestBody?: components[\"requestBodies\"][\"UploadUser\"];\n                responses: never;\n            };\n            put?: never;\n            post?: never;\n            delete?: never;\n            options?: never;\n            head?: never;\n            patch?: never;\n            trace?: never;\n        };\n    };\n}\nexport type SchemaSomeType = components['schemas']['SomeType'];\nexport type SchemaSomeType_2 = components['schemas']['Some-Type'];\nexport type SchemaSomeType_3 = components['schemas']['Some.Type'];\nexport type SchemaSomeType_4 = components['schemas']['Some/Type'];\nexport type Schema1Type = components['schemas']['1Type'];\nexport type SchemaError = components['schemas']['Error'];\nexport type ResponseOk = components['responses']['OK'];\nexport type ResponseNoContent = components['responses']['NoContent'];\nexport type ResponseErrorResponse = components['responses']['ErrorResponse'];\nexport type ResponseSomeType = components['responses']['SomeType'];\nexport type ParameterSearch = components['parameters']['Search'];\nexport type RequestBodyUploadUser = components['requestBodies']['UploadUser'];\nexport type HeaderAuth = components['headers']['Auth'];\nexport type PathItemUploadUser = components['pathItems']['UploadUser'];",
+      "unsupported": "option rootTypes"
+    },
+    {
+      "title": "options > rootTypes: true and rootTypesNoSchemaPrefix: true",
+      "at": "test/transform/components-object.test.ts:702",
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "Item": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "Document": {
+            "type": "object",
+            "required": [
+              "name",
+              "size",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "Error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        Item: {\n            name: string;\n            url: string;\n        };\n        Document: {\n            name: string;\n            size: number;\n            url: string;\n        };\n        Error: {\n            code: string;\n            message: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type Item = components['schemas']['Item'];\nexport type Document = components['schemas']['Document'];\nexport type Error = components['schemas']['Error'];\n",
+      "unsupported": "option rootTypes, option rootTypesNoSchemaPrefix"
+    },
+    {
+      "title": "options > rootTypes: true but keep casing",
+      "at": "test/transform/components-object.test.ts:767",
+      "defaultNonNullable": true,
+      "given": {
+        "schemas": {
+          "ItemDTO": {
+            "type": "object",
+            "required": [
+              "name",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        ItemDTO: {\n            name: string;\n            url: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type ItemDTO = components['schemas']['ItemDTO'];\n",
+      "unsupported": "option rootTypes, option rootTypesNoSchemaPrefix, option rootTypesKeepCasing"
+    },
+    {
+      "title": "transform > with transform object",
+      "at": "test/transform/components-object.test.ts:805",
+      "unsupported": "option transform"
+    },
+    {
+      "title": "$ref nested properties",
+      "at": "test/transform/components-object.test.ts:844",
+      "defaultNonNullable": true,
+      "given": {
+        "parameters": {
+          "direct": {
+            "name": "direct",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/aaa"
+            }
+          },
+          "nested": {
+            "name": "nested",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/bbb/properties/ccc"
+            }
+          }
+        },
+        "schemas": {
+          "aaa": {
+            "type": "string"
+          },
+          "bbb": {
+            "type": "object",
+            "properties": {
+              "ccc": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    schemas: {\n        aaa: string;\n        bbb: {\n            ccc?: string;\n        };\n    };\n    responses: never;\n    parameters: {\n        direct: components[\"aaa\"];\n        nested: components[\"schemas\"][\"bbb\"][\"ccc\"];\n    };\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}"
+    }
+  ]
+}

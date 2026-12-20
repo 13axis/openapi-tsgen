@@ -1,0 +1,262 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/array.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/schema-object/array.test.ts:13",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "want": "string[]"
+    },
+    {
+      "title": "boolean items",
+      "at": "test/transform/schema-object/array.test.ts:22",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": true
+      },
+      "want": "unknown[]"
+    },
+    {
+      "title": "tuple > tuple items",
+      "at": "test/transform/schema-object/array.test.ts:29",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "want": "[\n    string,\n    number\n]"
+    },
+    {
+      "title": "tuple > prefixItems",
+      "at": "test/transform/schema-object/array.test.ts:45",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      },
+      "want": "[\n    number,\n    number,\n    number\n]"
+    },
+    {
+      "title": "ref",
+      "at": "test/transform/schema-object/array.test.ts:61",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ArrayItem"
+        }
+      },
+      "want": "components[\"schemas\"][\"ArrayItem\"][]"
+    },
+    {
+      "title": "nullable",
+      "at": "test/transform/schema-object/array.test.ts:72",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "type": "string"
+        }
+      },
+      "want": "string[] | null"
+    },
+    {
+      "title": "nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/array.test.ts:80",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "nullable": true
+      },
+      "want": "string[] | null"
+    },
+    {
+      "title": "nullable items",
+      "at": "test/transform/schema-object/array.test.ts:88",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "want": "(string | null)[]"
+    },
+    {
+      "title": "nullable items (deprecated syntax)",
+      "at": "test/transform/schema-object/array.test.ts:96",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "want": "(string | null)[]"
+    },
+    {
+      "title": "options > arrayLength: true > default",
+      "at": "test/transform/schema-object/array.test.ts:104",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "want": "string[]",
+      "unsupported": "option arrayLength"
+    },
+    {
+      "title": "options > arrayLength: true > minItems: 1",
+      "at": "test/transform/schema-object/array.test.ts:115",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "want": "[\n    string,\n    ...string[]\n]",
+      "unsupported": "option arrayLength"
+    },
+    {
+      "title": "options > arrayLength: true > maxItems: 2",
+      "at": "test/transform/schema-object/array.test.ts:129",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2
+      },
+      "want": "[\n] | [\n    string\n] | [\n    string,\n    string\n]",
+      "unsupported": "option arrayLength"
+    },
+    {
+      "title": "options > arrayLength: true > maxItems: 20",
+      "at": "test/transform/schema-object/array.test.ts:146",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 20
+      },
+      "want": "string[]",
+      "unsupported": "option arrayLength"
+    },
+    {
+      "title": "options > arrayLength: true > minItems: 2, maxItems: 2",
+      "at": "test/transform/schema-object/array.test.ts:157",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "want": "[\n    string,\n    string\n]",
+      "unsupported": "option arrayLength"
+    },
+    {
+      "title": "options > immutable: true",
+      "at": "test/transform/schema-object/array.test.ts:171",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "want": "readonly string[]",
+      "unsupported": "option immutable"
+    },
+    {
+      "title": "options > immutable: true (tuple)",
+      "at": "test/transform/schema-object/array.test.ts:185",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      },
+      "want": "readonly [\n    number,\n    number,\n    number\n]",
+      "unsupported": "option immutable"
+    }
+  ]
+}

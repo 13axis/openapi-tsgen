@@ -1,0 +1,124 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/webhooks-object.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "webhooks",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/webhooks-object.test.ts:11",
+      "defaultNonNullable": true,
+      "given": {
+        "user-created": {
+          "post": {
+            "parameters": [
+              {
+                "name": "signature",
+                "in": "query",
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              }
+            ],
+            "requestBody": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "email"
+                    ]
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "Return a 200 status to indicate that the data was received successfully"
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    \"user-created\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get?: never;\n        put?: never;\n        post: {\n            parameters: {\n                query: {\n                    signature: string;\n                };\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: {\n                content: {\n                    \"application/json\": {\n                        id: string;\n                        email: string;\n                        name?: string;\n                    };\n                };\n            };\n            responses: {\n                /** @description Return a 200 status to indicate that the data was received successfully */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content?: never;\n                };\n            };\n        };\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}"
+    },
+    {
+      "title": "$ref",
+      "at": "test/transform/webhooks-object.test.ts:96",
+      "root": {
+        "components": {
+          "parameters": {
+            "utm_source": {
+              "in": "query",
+              "name": "utm_source",
+              "schema": {
+                "type": "string"
+              }
+            },
+            "utm_email": {
+              "in": "query",
+              "name": "utm_email",
+              "schema": {
+                "type": "string"
+              }
+            },
+            "utm_campaign": {
+              "in": "query",
+              "name": "utm_campaign",
+              "schema": {
+                "type": "string"
+              }
+            },
+            "version": {
+              "in": "path",
+              "name": "utm_campaign",
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "user-created": {
+          "parameters": [
+            {
+              "in": "query",
+              "name": "signature",
+              "schema": {
+                "type": "string"
+              },
+              "required": true
+            },
+            {
+              "$ref": "#/components/parameters/utm_source"
+            },
+            {
+              "$ref": "#/components/parameters/utm_email"
+            },
+            {
+              "$ref": "#/components/parameters/utm_campaign"
+            },
+            {
+              "$ref": "#/components/parameters/version"
+            }
+          ]
+        }
+      },
+      "want": "{\n    \"user-created\": {\n        parameters: {\n            query: {\n                signature: string;\n                utm_source?: components[\"parameters\"][\"utm_source\"];\n                utm_email?: components[\"parameters\"][\"utm_email\"];\n                utm_campaign?: components[\"parameters\"][\"utm_campaign\"];\n            };\n            header?: never;\n            path: {\n                utm_campaign: components[\"parameters\"][\"version\"];\n            };\n            cookie?: never;\n        };\n        get?: never;\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}"
+    }
+  ]
+}

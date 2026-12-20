@@ -1,0 +1,498 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/index.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "document",
+  "cases": [
+    {
+      "title": "$refs > basic",
+      "at": "test/index.test.ts:20",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "StringType": {
+              "type": "string"
+            },
+            "ObjRef": {
+              "type": "object",
+              "properties": {
+                "base": {
+                  "$ref": "#/components/schemas/StringType"
+                }
+              }
+            },
+            "HasString": {
+              "type": "object",
+              "properties": {
+                "string": {
+                  "type": "string"
+                }
+              }
+            },
+            "HasNumber": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "number"
+                }
+              }
+            },
+            "AllOf": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/HasString"
+                },
+                {
+                  "$ref": "#/components/schemas/HasNumber"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        StringType: string;\n        ObjRef: {\n            base?: components[\"schemas\"][\"StringType\"];\n        };\n        HasString: {\n            string?: string;\n        };\n        HasNumber: {\n            number?: number;\n        };\n        AllOf: components[\"schemas\"][\"HasString\"] & components[\"schemas\"][\"HasNumber\"];\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "$refs > arbitrary $refs are respected",
+      "at": "test/index.test.ts:76",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Base": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "SchemaType": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Base"
+                },
+                {
+                  "$ref": "#/x-swagger-bake/components/schemas/Extension"
+                }
+              ]
+            }
+          }
+        },
+        "x-swagger-bake": {
+          "components": {
+            "schemas": {
+              "Extension": {
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Base: {\n            [key: string]: string;\n        };\n        SchemaType: components[\"schemas\"][\"Base\"] | x-swagger-bake[\"components\"][\"schemas\"][\"Extension\"];\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "$refs > parameters get hoisted",
+      "at": "test/index.test.ts:125",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/parameters-test.yaml"
+      },
+      "want": "export interface paths {\n    \"/endpoint\": {\n        parameters: {\n            query: {\n                local_ref_override: components[\"parameters\"][\"local_ref_override\"];\n                remote_ref_override: components[\"parameters\"][\"remote_ref_override\"];\n            };\n            header?: never;\n            path: {\n                local_param_a: string;\n                local_ref_a: components[\"parameters\"][\"local_ref_a\"];\n                remote_ref_a: components[\"parameters\"][\"remote_ref_a\"];\n            };\n            cookie?: never;\n        };\n        /** @description OK */\n        get: {\n            parameters: {\n                query?: {\n                    /** @description This overrides parameters with local $ref */\n                    local_ref_override?: string;\n                    /** @description This overrides parameters with remote $ref */\n                    remote_ref_override?: string;\n                };\n                header?: never;\n                path: {\n                    /** @description This overrides parameters */\n                    local_param_a: number;\n                    local_ref_a: components[\"parameters\"][\"local_ref_a\"];\n                    remote_ref_a: components[\"parameters\"][\"remote_ref_a\"];\n                    local_ref_b: components[\"parameters\"][\"local_ref_b\"];\n                    remote_ref_b: components[\"parameters\"][\"remote_ref_b\"];\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: never;\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n    \"/endpoint2\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path: {\n                /** @description This overrides parameters */\n                local_param_a: paths[\"/endpoint\"][\"get\"][\"parameters\"][\"path\"][\"local_param_a\"];\n            };\n            cookie?: never;\n        };\n        get?: never;\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: {\n        local_ref_a: string;\n        local_ref_b: string;\n        local_ref_override: string;\n        remote_ref_a: string;\n        remote_ref_override: string;\n        remote_ref_b: string;\n    };\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "a spec file (YAML)"
+    },
+    {
+      "title": "$refs > path object",
+      "at": "test/index.test.ts:216",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/path-object-refs.yaml"
+      },
+      "want": "export interface paths {\n    \"/get-item\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"Item\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Item: {\n            id: string;\n            name: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "a spec file (YAML)"
+    },
+    {
+      "title": "$refs > YAML anchors",
+      "at": "test/index.test.ts:275",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/anchor-with-ref-test-2.yaml"
+      },
+      "want": "export interface paths {\n    \"/\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content?: never;\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        obj: components[\"schemas\"][\"anchorTest\"];\n        metadata: {\n            [key: string]: unknown;\n        };\n        anchorTest: {\n            metadata?: components[\"schemas\"][\"metadata\"];\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "a spec file (YAML)"
+    },
+    {
+      "title": "parameters > operations get correct params",
+      "at": "test/index.test.ts:336",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.0",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/post/{id}": {
+            "get": {
+              "operationId": "getPost",
+              "parameters": [
+                {
+                  "name": "format",
+                  "in": "query",
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "$ref": "#/components/parameters/post_id"
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "OK",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Post"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "parameters": [
+              {
+                "name": "revision",
+                "in": "query",
+                "schema": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        },
+        "components": {
+          "schemas": {
+            "Post": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "published_at": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body"
+              ]
+            }
+          },
+          "parameters": {
+            "post_id": {
+              "name": "post_id",
+              "in": "path",
+              "schema": {
+                "type": "string"
+              },
+              "required": true
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/post/{id}\": {\n        parameters: {\n            query?: {\n                revision?: number;\n            };\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: operations[\"getPost\"];\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Post: {\n            id: number;\n            title: string;\n            body: string;\n            published_at?: number;\n        };\n    };\n    responses: never;\n    parameters: {\n        post_id: string;\n    };\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport interface operations {\n    getPost: {\n        parameters: {\n            query?: {\n                revision?: number;\n                format?: string;\n            };\n            header?: never;\n            path: {\n                post_id: components[\"parameters\"][\"post_id\"];\n            };\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            /** @description OK */\n            200: {\n                headers: {\n                    [name: string]: unknown;\n                };\n                content: {\n                    \"application/json\": components[\"schemas\"][\"Post\"];\n                };\n            };\n        };\n    };\n}"
+    },
+    {
+      "title": "examples > skipped",
+      "at": "test/index.test.ts:456",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Example": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "$ref": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "$ref"
+              ]
+            }
+          },
+          "examples": {
+            "Example": {
+              "value": {
+                "name": "Test",
+                "$ref": "#/components/schemas/Example"
+              }
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Example: {\n            name: string;\n            $ref: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "operations > # character is parsed correctly",
+      "at": "test/index.test.ts:504",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "paths": {
+          "/accounts": {
+            "get": {
+              "operationId": "Accounts#List",
+              "responses": {
+                "200": {
+                  "description": "OK",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/accounts\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: operations[\"Accounts/List\"];\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport interface operations {\n    \"Accounts/List\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            /** @description OK */\n            200: {\n                headers: {\n                    [name: string]: unknown;\n                };\n                content: {\n                    \"application/json\": string;\n                };\n            };\n        };\n    };\n}"
+    },
+    {
+      "title": "JSONSchema > $defs are respected",
+      "at": "test/index.test.ts:581",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/jsonschema-defs.yaml"
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Object: {\n            rootDef?: $defs[\"StringType\"];\n            nestedDef?: components[\"schemas\"][\"OtherObject\"][\"$defs\"][\"nestedDef\"];\n            remoteDef?: components[\"schemas\"][\"remoteDef\"];\n            $defs: {\n                hasDefs: boolean;\n            };\n        };\n        ArrayOfDefs: $defs[\"StringType\"][];\n        OtherObject: {\n            $defs: {\n                nestedDef: boolean;\n            };\n        };\n        RemoteDefs: {\n            $defs: {\n                remoteDef: components[\"schemas\"][\"remoteDef\"];\n            };\n        };\n        remoteDef: string;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "a spec file (YAML)"
+    },
+    {
+      "title": "TypeScript > WithRequired type helper",
+      "at": "test/index.test.ts:621",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Address": {
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "address2": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "zip": {
+                  "type": "string"
+                }
+              }
+            },
+            "User": {
+              "required": [
+                "firstName",
+                "lastName",
+                "city",
+                "state"
+              ],
+              "allOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "middleName": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/components/schemas/Address"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Address: {\n            address?: string;\n            address2?: string;\n            city?: string;\n            state?: string;\n            zip?: string;\n        };\n        User: {\n            firstName: string;\n            lastName: string;\n        } & {\n            middleName?: string;\n        } & WithRequired<components[\"schemas\"][\"Address\"], \"city\" | \"state\">;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\ntype WithRequired<T, K extends keyof T> = T & {\n    [P in K]-?: T[P];\n};\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "inject option",
+      "at": "test/index.test.ts:690",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "Test",
+          "version": "1.0"
+        }
+      },
+      "want": "type Foo = string;\ntype Bar = number;\nexport type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: never;\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "option inject"
+    },
+    {
+      "title": "$refs > path object & paths enum",
+      "at": "test/index.test.ts:716",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/path-object-refs.yaml"
+      },
+      "want": "export interface paths {\n    \"/get-item\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"Item\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Item: {\n            id: string;\n            name: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;\nexport enum ApiPaths {\n    GetGetitem = \"/get-item\"\n}",
+      "unsupported": "option makePathsEnum, a spec file (YAML)"
+    },
+    {
+      "title": "Generates path parameters",
+      "at": "test/index.test.ts:781",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/generate-params-test.yaml"
+      },
+      "want": "export interface paths {\n    \"/{id}/get-item-undefined-path-param\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path: {\n                id: string;\n            };\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    id: string;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"Item\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n    \"/{id}/get-item-undefined-nested-path-param/{secondId}\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path: {\n                id: number;\n                secondId: string;\n            };\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    id: number;\n                    secondId: string;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"Item\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n    \"/{id}/get-item-defined-path-param\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path: {\n                id: number;\n            };\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path: {\n                    id: number;\n                };\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"Item\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Item: {\n            id: string;\n            name: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "option generatePathParams, a spec file (YAML)"
+    },
+    {
+      "title": "nullable > 3.0 syntax",
+      "at": "test/index.test.ts:927",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.0.3",
+        "info": {
+          "title": "Test",
+          "version": "0"
+        },
+        "paths": {},
+        "components": {
+          "schemas": {
+            "obj1": {
+              "title": "Nullable object",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              },
+              "nullable": true
+            },
+            "obj2": {
+              "title": "Nullable empty object",
+              "type": "object",
+              "nullable": true
+            },
+            "str": {
+              "title": "Nullable string",
+              "type": "string",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        /** Nullable object */\n        obj1: {\n            id?: string;\n        } | null;\n        /** Nullable empty object */\n        obj2: Record<string, never> | null;\n        /** Nullable string */\n        str: string | null;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "nullable > 3.1 syntax",
+      "at": "test/index.test.ts:985",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1.0",
+        "info": {
+          "title": "Test",
+          "version": "0"
+        },
+        "paths": {},
+        "components": {
+          "schemas": {
+            "obj1": {
+              "title": "Nullable object",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              }
+            },
+            "obj2": {
+              "title": "Nullable empty object",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "str": {
+              "title": "Nullable string",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        /** Nullable object */\n        obj1: {\n            id?: string;\n        } | null;\n        /** Nullable empty object */\n        obj2: Record<string, never> | null;\n        /** Nullable string */\n        str: string | null;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "descriptions > multi-line descriptions",
+      "at": "test/index.test.ts:1040",
+      "defaultNonNullable": true,
+      "given": {
+        "$file": "./fixtures/multi-line-descriptions.yaml"
+      },
+      "want": "export interface paths {\n    \"/users\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        /**\n         * Get all users\n         * @description This endpoint returns all users. It supports pagination. Use the limit parameter to control results.\n         */\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description Success response. Returns an array of users. Each user has an id and name. */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"User\"][];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        /**\n         * @description User object\n         *     Contains basic user information\n         *     Including personal details\n         */\n        User: {\n            /**\n             * @description Unique identifier\n             *     Generated by the system\n             *     Immutable after creation\n             */\n            id?: string;\n            /** @description User's full name */\n            name?: string;\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;",
+      "unsupported": "a spec file (YAML)"
+    }
+  ]
+}

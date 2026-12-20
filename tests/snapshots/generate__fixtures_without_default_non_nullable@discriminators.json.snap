@@ -1,0 +1,227 @@
+---
+source: tests/generate.rs
+expression: "generate(&spec, &options).unwrap()"
+input_file: tests/fixtures/discriminators.json
+---
+export interface paths {
+    "/pets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPets"];
+        put?: never;
+        post: operations["createPet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shapes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Shape"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        Pet: {
+            petType: string;
+            name?: string;
+        };
+        Cat: Omit<components["schemas"]["Pet"], "petType"> & {
+            meows?: boolean;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            petType: "Cat";
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            petType: "cat";
+        };
+        Dog: Omit<components["schemas"]["Pet"], "petType"> & {
+            barks?: boolean;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            petType: "Dog";
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            petType: "dog" | "puppy";
+        };
+        Lizard: {
+            scales?: number;
+        } & (Omit<WithRequired<components["schemas"]["Pet"], "name">, "petType"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            petType: "lizard";
+        });
+        /** @description A grandchild: inherits Pet's discriminator through Dog. */
+        Puppy: {
+            petType: "Puppy";
+        } & (Omit<components["schemas"]["Dog"], "petType"> & {
+            ageWeeks?: number;
+        });
+        Shape: components["schemas"]["Circle"] | components["schemas"]["Square"] | components["schemas"]["Triangle"];
+        Circle: {
+            /**
+             * @description What shape it is. (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            kind: "round";
+            radius: number;
+        };
+        Square: {
+            side?: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Square";
+        };
+        Triangle: {
+            base?: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "Triangle";
+        };
+        Vehicle: components["schemas"]["Car"] | components["schemas"]["Boat"];
+        Car: {
+            vehicleType?: string;
+            wheels?: number;
+        };
+        Boat: {
+            sails?: number;
+        } | components["schemas"]["Vehicle"];
+        Event: {
+            type: string;
+        };
+        Click: {
+            type: "Click";
+        } & (Omit<components["schemas"]["Event"], "type"> & {
+            x?: number;
+        });
+        Mixed: {
+            a?: string;
+        } & components["schemas"]["Unrelated"] & Omit<components["schemas"]["Event"], "type">;
+        Unrelated: {
+            b?: string;
+        };
+        Inline: {
+            variant: "Inline";
+        } & (Omit<{
+            variant?: string;
+        }, "variant"> & {
+            c?: string;
+        });
+        "Weird~Name/Here": {
+            type: "Weird~Name/Here";
+        } & Omit<components["schemas"]["Event"], "type">;
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export interface operations {
+    listPets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pet"][];
+                };
+            };
+        };
+    };
+    createPet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cat"] | components["schemas"]["Dog"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Omit<components["schemas"]["Pet"], "petType"> & {
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+}
+type WithRequired<T, K extends keyof T> = T & {
+    [P in K]-?: T[P];
+};

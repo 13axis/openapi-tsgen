@@ -1,0 +1,128 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/request-body-object.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "request-body",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/request-body-object.test.ts:13",
+      "path": "#/paths/~1get-item/get",
+      "defaultNonNullable": true,
+      "given": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "required": {
+                  "type": "string"
+                },
+                "optional": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "required"
+              ]
+            }
+          }
+        }
+      },
+      "want": "{\n    content: {\n        \"application/json\": {\n            required: string;\n            optional?: string;\n        };\n    };\n}"
+    },
+    {
+      "title": "empty",
+      "at": "test/transform/request-body-object.test.ts:41",
+      "path": "#/paths/~1get-item/get",
+      "defaultNonNullable": true,
+      "given": {
+        "content": {}
+      },
+      "want": "{\n    content: {\n        \"*/*\"?: never;\n    };\n}"
+    },
+    {
+      "title": "no-content",
+      "at": "test/transform/request-body-object.test.ts:52",
+      "path": "#/paths/~1get-item/get",
+      "defaultNonNullable": true,
+      "given": {},
+      "want": "{\n    content: {\n        \"*/*\"?: never;\n    };\n}"
+    },
+    {
+      "title": "POST data with default values",
+      "at": "test/transform/request-body-object.test.ts:63",
+      "path": "#/paths/~post-item/post/requestBody/application~1x-www-form-urlencoded",
+      "defaultNonNullable": true,
+      "given": {
+        "content": {
+          "application/x-www-form-urlencoded": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "required": {
+                  "type": "string"
+                },
+                "optional": {
+                  "type": "string"
+                },
+                "flag_optional": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "flag_required": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "required": [
+                "required",
+                "flag_required"
+              ]
+            }
+          }
+        },
+        "required": true,
+        "description": "description"
+      },
+      "want": "{\n    content: {\n        \"application/x-www-form-urlencoded\": {\n            required: string;\n            optional?: string;\n            /** @default false */\n            flag_optional?: boolean;\n            /** @default false */\n            flag_required: boolean;\n        };\n    };\n}"
+    },
+    {
+      "title": "requestBodies -> POST data with default values",
+      "at": "test/transform/request-body-object.test.ts:102",
+      "path": "#/components/requestBodies/social_profiles__Create/application~1json",
+      "defaultNonNullable": true,
+      "given": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": {
+                "card_title": {
+                  "type": "string",
+                  "title": "Card Title",
+                  "default": "Social Profile"
+                },
+                "template": {
+                  "type": "string",
+                  "title": "Template"
+                },
+                "socials": {
+                  "type": "object",
+                  "title": "Socials",
+                  "default": {}
+                }
+              },
+              "type": "object",
+              "required": [
+                "template"
+              ],
+              "title": "Create",
+              "description": "Social Profile schema for create."
+            }
+          }
+        },
+        "description": "description"
+      },
+      "want": "{\n    content: {\n        \"application/json\": {\n            /**\n             * Card Title\n             * @default Social Profile\n             */\n            card_title?: string;\n            /** Template */\n            template: string;\n            /**\n             * Socials\n             * @default {}\n             */\n            socials?: Record<string, never>;\n        };\n    };\n}"
+    }
+  ]
+}

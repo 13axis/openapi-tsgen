@@ -1,0 +1,474 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/discriminators.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "document",
+  "cases": [
+    {
+      "title": "allOf > mapping",
+      "at": "test/discriminators.test.ts:7",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Pet": {
+              "type": "object",
+              "required": [
+                "petType"
+              ],
+              "properties": {
+                "petType": {
+                  "type": "string"
+                }
+              },
+              "discriminator": {
+                "propertyName": "petType",
+                "mapping": {
+                  "dog": "#/components/schemas/Dog",
+                  "poodle": "#/components/schemas/Dog"
+                }
+              }
+            },
+            "Cat": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              ]
+            },
+            "Dog": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "bark": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "Lizard": {
+              "type": "object",
+              "properties": {
+                "lovesRocks": {
+                  "type": "boolean"
+                }
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              ]
+            },
+            "LizardDog": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Dog"
+                },
+                {
+                  "$ref": "#/components/schemas/Lizard"
+                }
+              ]
+            },
+            "AnimalSighting": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Cat"
+                },
+                {
+                  "$ref": "#/components/schemas/Dog"
+                },
+                {
+                  "$ref": "#/components/schemas/Lizard"
+                }
+              ]
+            },
+            "Beast": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Cat"
+                },
+                {
+                  "$ref": "#/components/schemas/Dog"
+                },
+                {
+                  "$ref": "#/components/schemas/Lizard"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Pet: {\n            petType: string;\n        };\n        Cat: {\n            petType: \"Cat\";\n        } & Omit<components[\"schemas\"][\"Pet\"], \"petType\">;\n        Dog: Omit<components[\"schemas\"][\"Pet\"], \"petType\"> & {\n            bark?: string;\n        } & {\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            petType: \"dog\" | \"poodle\";\n        };\n        Lizard: {\n            petType: \"Lizard\";\n            lovesRocks?: boolean;\n        } & Omit<components[\"schemas\"][\"Pet\"], \"petType\">;\n        LizardDog: {\n            petType: \"LizardDog\";\n        } & (Omit<components[\"schemas\"][\"Dog\"], \"petType\"> & Omit<components[\"schemas\"][\"Lizard\"], \"petType\">);\n        AnimalSighting: components[\"schemas\"][\"Cat\"] | components[\"schemas\"][\"Dog\"] | components[\"schemas\"][\"Lizard\"];\n        Beast: components[\"schemas\"][\"Cat\"] | components[\"schemas\"][\"Dog\"] | components[\"schemas\"][\"Lizard\"];\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "allOf > no mapping",
+      "at": "test/discriminators.test.ts:119",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Pet": {
+              "type": "object",
+              "required": [
+                "petType"
+              ],
+              "properties": {
+                "petType": {
+                  "type": "string"
+                }
+              },
+              "discriminator": {
+                "propertyName": "petType"
+              }
+            },
+            "Cat": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              ]
+            },
+            "Dog": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "bark": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            },
+            "Lizard": {
+              "type": "object",
+              "properties": {
+                "lovesRocks": {
+                  "type": "boolean"
+                }
+              },
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Pet"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Pet: {\n            petType: string;\n        };\n        Cat: {\n            petType: \"Cat\";\n        } & Omit<components[\"schemas\"][\"Pet\"], \"petType\">;\n        Dog: {\n            petType: \"Dog\";\n        } & (Omit<components[\"schemas\"][\"Pet\"], \"petType\"> & {\n            bark?: string;\n        });\n        Lizard: {\n            petType: \"Lizard\";\n            lovesRocks?: boolean;\n        } & Omit<components[\"schemas\"][\"Pet\"], \"petType\">;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "allOf > inline inheritance",
+      "at": "test/discriminators.test.ts:188",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Cat": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "petType"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "petType": {
+                      "type": "string"
+                    }
+                  },
+                  "discriminator": {
+                    "propertyName": "petType"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Cat: {\n            petType: \"Cat\";\n        } & Omit<{\n            name: string;\n            petType: string;\n        }, \"petType\">;\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "oneOf > implicit mapping",
+      "at": "test/discriminators.test.ts:236",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1",
+        "info": {
+          "title": "test",
+          "version": "1.0"
+        },
+        "components": {
+          "schemas": {
+            "Pet": {
+              "type": "object",
+              "required": [
+                "petType"
+              ],
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Cat"
+                },
+                {
+                  "$ref": "#/components/schemas/Dog"
+                },
+                {
+                  "$ref": "#/components/schemas/Lizard"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "petType",
+                "mapping": {
+                  "dog": "#/components/schemas/Dog"
+                }
+              }
+            },
+            "Cat": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "petType"
+              ]
+            },
+            "Dog": {
+              "type": "object",
+              "properties": {
+                "bark": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "petType"
+              ]
+            },
+            "Lizard": {
+              "type": "object",
+              "properties": {
+                "lovesRocks": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "petType"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export type paths = Record<string, never>;\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        Pet: components[\"schemas\"][\"Cat\"] | components[\"schemas\"][\"Dog\"] | components[\"schemas\"][\"Lizard\"];\n        Cat: {\n            name?: string;\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            petType: \"Cat\";\n        };\n        Dog: {\n            bark?: string;\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            petType: \"dog\";\n        };\n        Lizard: {\n            lovesRocks?: boolean;\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            petType: \"Lizard\";\n        };\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "oneOf > explicit mapping > replace discriminator enum",
+      "at": "test/discriminators.test.ts:322",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1.0",
+        "info": {
+          "title": "test",
+          "version": 1
+        },
+        "paths": {
+          "/endpoint": {
+            "get": {
+              "responses": {
+                "200": {
+                  "description": "OK",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/simpleObject"
+                          },
+                          {
+                            "$ref": "#/components/schemas/complexObject"
+                          }
+                        ],
+                        "discriminator": {
+                          "propertyName": "type",
+                          "mapping": {
+                            "simple": "#/components/schemas/simpleObject",
+                            "complex": "#/components/schemas/complexObject"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "simpleObject": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "$ref": "#/components/schemas/type"
+                },
+                "simple": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "complexObject": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "$ref": "#/components/schemas/type"
+                },
+                "complex": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "simple",
+                "complex"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/endpoint\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"simpleObject\"] | components[\"schemas\"][\"complexObject\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        simpleObject: {\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            type: \"simple\";\n            simple?: boolean;\n        };\n        complexObject: {\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            type: \"complex\";\n            complex?: boolean;\n        };\n        /** @enum {string} */\n        type: \"simple\" | \"complex\";\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    },
+    {
+      "title": "oneOf > explicit mapping > append enum in allOf",
+      "at": "test/discriminators.test.ts:465",
+      "defaultNonNullable": true,
+      "given": {
+        "openapi": "3.1.0",
+        "info": {
+          "title": "test",
+          "version": 1
+        },
+        "paths": {
+          "/endpoint": {
+            "get": {
+              "responses": {
+                "200": {
+                  "description": "OK",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/simpleObject"
+                          },
+                          {
+                            "$ref": "#/components/schemas/complexObject"
+                          }
+                        ],
+                        "discriminator": {
+                          "propertyName": "type",
+                          "mapping": {
+                            "simple": "#/components/schemas/simpleObject",
+                            "complex": "#/components/schemas/complexObject",
+                            "tooComplex": "#/components/schemas/complexObject"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "baseObject": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "$ref": "#/components/schemas/type"
+                }
+              }
+            },
+            "simpleObject": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/baseObject"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "simple": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            },
+            "complexObject": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/baseObject"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "complex": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "simple",
+                "complex",
+                "tooComplex"
+              ]
+            }
+          }
+        }
+      },
+      "want": "export interface paths {\n    \"/endpoint\": {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        get: {\n            parameters: {\n                query?: never;\n                header?: never;\n                path?: never;\n                cookie?: never;\n            };\n            requestBody?: never;\n            responses: {\n                /** @description OK */\n                200: {\n                    headers: {\n                        [name: string]: unknown;\n                    };\n                    content: {\n                        \"application/json\": components[\"schemas\"][\"simpleObject\"] | components[\"schemas\"][\"complexObject\"];\n                    };\n                };\n            };\n        };\n        put?: never;\n        post?: never;\n        delete?: never;\n        options?: never;\n        head?: never;\n        patch?: never;\n        trace?: never;\n    };\n}\nexport type webhooks = Record<string, never>;\nexport interface components {\n    schemas: {\n        baseObject: {\n            type: components[\"schemas\"][\"type\"];\n        };\n        simpleObject: components[\"schemas\"][\"baseObject\"] & {\n            simple?: boolean;\n        } & {\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            type: \"simple\";\n        };\n        complexObject: components[\"schemas\"][\"baseObject\"] & {\n            complex?: boolean;\n        } & {\n            /**\n             * @description discriminator enum property added by openapi-typescript\n             * @enum {string}\n             */\n            type: \"complex\" | \"tooComplex\";\n        };\n        /** @enum {string} */\n        type: \"simple\" | \"complex\" | \"tooComplex\";\n    };\n    responses: never;\n    parameters: never;\n    requestBodies: never;\n    headers: never;\n    pathItems: never;\n}\nexport type $defs = Record<string, never>;\nexport type operations = Record<string, never>;"
+    }
+  ]
+}

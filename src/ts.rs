@@ -305,7 +305,7 @@ impl Writer {
         self.line();
     }
 
-    fn member(&mut self, member: &Member) {
+    pub(crate) fn member(&mut self, member: &Member) {
         if let Some(doc) = &member.doc {
             self.comment(doc);
             self.line();

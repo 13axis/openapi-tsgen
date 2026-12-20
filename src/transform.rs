@@ -4,6 +4,7 @@
 use rustc_hash::FxHashSet;
 use serde_json::{Map, Value};
 
+use crate::discriminator::Discriminators;
 use crate::error::Error;
 use crate::js;
 use crate::pointer::{self, truthy};
@@ -35,6 +36,7 @@ pub struct Ctx<'a> {
     pub footer: Vec<Footer>,
     pub operations: Vec<Member>,
     operation_ids: FxHashSet<String>,
+    discriminators: Discriminators,
 }
 
 type Result<T> = std::result::Result<T, Error>;
@@ -47,7 +49,14 @@ impl<'a> Ctx<'a> {
             footer: Vec::new(),
             operations: Vec::new(),
             operation_ids: FxHashSet::default(),
+            discriminators: Discriminators::default(),
         }
+    }
+
+    /// The result of `discriminator::scan` over `root`.
+    pub fn with_discriminators(mut self, discriminators: Discriminators) -> Self {
+        self.discriminators = discriminators;
+        self
     }
 
     fn inject(&mut self, item: Footer) {
@@ -154,17 +163,21 @@ impl<'a> Ctx<'a> {
         Ok(out)
     }
 
-    /// `collectAllOfCompositions` (discriminators are refused up front, see `lib.rs`).
+    /// `collectAllOfCompositions`: a discriminated item is `Omit<>`ed of its discriminator
+    /// property, which the child declares itself.
     fn all_of(&mut self, items: &[Value], required: Option<&Value>, path: &str) -> Result<Vec<Ty>> {
         let required = string_array(required);
         let mut out = Vec::with_capacity(items.len());
         for item in items {
-            let ty = match item.get("$ref") {
-                Some(reference) if item.is_object() => {
+            let reference = item.get("$ref").filter(|_| item.is_object());
+            let ty = match reference {
+                Some(reference) => {
                     let mut ty = self.schema(item, path)?;
                     let resolved = reference.as_str().and_then(|r| self.resolve(r));
                     if let Some(Value::Object(resolved)) = resolved
                         && resolved.contains_key("properties")
+                        // Its discriminator property was already added as required.
+                        && !self.discriminators.handled(&js::to_string(reference))
                     {
                         let properties = resolved.get("properties");
                         let valid: Vec<&str> = required
@@ -183,7 +196,7 @@ impl<'a> Ctx<'a> {
                     }
                     ty
                 }
-                _ => {
+                None => {
                     let mut item_required: Vec<Value> =
                         required.iter().map(|key| Value::from(*key)).collect();
                     if let Some(Value::Array(own)) = item.get("required") {
@@ -194,7 +207,19 @@ impl<'a> Ctx<'a> {
                     self.schema(&Value::Object(copy), path)?
                 }
             };
-            out.push(ty);
+            let discriminator = reference
+                .and_then(|r| self.discriminators.get(&js::to_string(r)))
+                .or_else(|| item.get("discriminator").filter(|d| truthy(d)));
+            out.push(match discriminator {
+                // `tsOmit(type, [propertyName])`
+                Some(discriminator) => {
+                    let key = discriminator
+                        .get("propertyName")
+                        .map_or(Ty::Undefined, literal);
+                    Ty::Ref("Omit".to_owned(), vec![ty, ts::union(vec![key])])
+                }
+                None => ty,
+            });
         }
         Ok(out)
     }
@@ -217,6 +242,18 @@ impl<'a> Ctx<'a> {
         }
 
         let mut members = Vec::new();
+        // A schema composed with allOf/anyOf that inherits a discriminator declares its value,
+        // unless the scan already patched it in or the discriminator is its own (for children).
+        let composed = ["allOf", "anyOf"]
+            .iter()
+            .any(|k| obj.get(*k).is_some_and(truthy));
+        if composed
+            && !obj.get("discriminator").is_some_and(truthy)
+            && !self.discriminators.handled(path)
+            && let Some(discriminator) = self.discriminators.get(path)
+        {
+            members.push(discriminator_property(discriminator, path));
+        }
         let properties = obj
             .get("properties")
             .and_then(Value::as_object)
@@ -229,7 +266,7 @@ impl<'a> Ctx<'a> {
             && !pattern.is_some_and(truthy)
             && !defs.is_some_and(truthy)
         {
-            return Ok(None);
+            return Ok((!members.is_empty()).then_some(Ty::Object(members)));
         }
 
         if let Some(properties) = properties {
@@ -414,7 +451,7 @@ impl<'a> Ctx<'a> {
     }
 
     /// `transformPathItemObject`.
-    fn path_item(&mut self, item: &Value, path: &str) -> Result<Ty> {
+    pub(crate) fn path_item(&mut self, item: &Value, path: &str) -> Result<Ty> {
         let shared = field_items(item, "parameters", path)?;
         let mut members = vec![self.parameters(shared, &pointer::join(path, "parameters"))?];
         for method in METHODS {
@@ -502,7 +539,7 @@ impl<'a> Ctx<'a> {
     // ---- operation-object.ts, parameters-array.ts ----------------------------------------------
 
     /// `transformOperationObject`.
-    fn operation(
+    pub(crate) fn operation(
         &mut self,
         operation: &Value,
         parameters: &[Value],
@@ -590,7 +627,7 @@ impl<'a> Ctx<'a> {
     // ---- request-body-object.ts, responses-object.ts, response-object.ts ----------------------
 
     /// `transformRequestBodyObject`.
-    fn request_body(&mut self, body: &Value, path: &str) -> Result<Ty> {
+    pub(crate) fn request_body(&mut self, body: &Value, path: &str) -> Result<Ty> {
         let mut members = Vec::new();
         if let Some(Value::Object(content)) = body.get("content") {
             for (content_type, media) in js::entries(content) {
@@ -642,7 +679,7 @@ impl<'a> Ctx<'a> {
     }
 
     /// `transformResponseObject`.
-    fn response(&mut self, response: &Value, path: &str) -> Result<Ty> {
+    pub(crate) fn response(&mut self, response: &Value, path: &str) -> Result<Ty> {
         let mut headers = Vec::new();
         if let Some(Value::Object(declared)) = response.get("headers") {
             for (name, header) in js::entries(declared) {
@@ -686,7 +723,7 @@ impl<'a> Ctx<'a> {
     }
 
     /// `transformHeaderObject`.
-    fn header(&mut self, header: &Value, path: &str) -> Result<Ty> {
+    pub(crate) fn header(&mut self, header: &Value, path: &str) -> Result<Ty> {
         if let Some(schema) = header.get("schema").filter(|s| truthy(s)) {
             return self.schema(schema, path);
         }
@@ -778,6 +815,29 @@ pub fn reference_type(reference: &Value, resolved: Option<&Value>, path: &str) -
     } else {
         base.index(index)
     })
+}
+
+/// `createDiscriminatorProperty`: `propertyName: "Value"`, the value being the schema's name
+/// (the path's last segment), or the mapping key that points at it.
+fn discriminator_property(discriminator: &Value, path: &str) -> Member {
+    let mut value = pointer::parse_ref(path).pop().unwrap_or_default();
+    if let Some(Value::Object(mapping)) = discriminator.get("mapping") {
+        let matched = js::entries(mapping).into_iter().find(|(_, target)| {
+            let target = js::to_string(target);
+            match target.strip_prefix('#') {
+                None => target == value,
+                Some(_) => pointer::parse_ref(&target).pop().as_deref() == Some(value.as_str()),
+            }
+        });
+        if let Some((key, _)) = matched {
+            value = key.to_owned();
+        }
+    }
+    let name = discriminator
+        .get("propertyName")
+        .map(js::to_string)
+        .unwrap_or_default();
+    Member::property(&name, false, literal(&Value::from(value)))
 }
 
 /// `tsLiteral`.

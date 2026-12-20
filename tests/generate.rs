@@ -31,11 +31,19 @@ fn error(spec: &str) -> String {
 
 #[test]
 fn empty_spec_has_every_root() {
+    // openapi-typescript's Redocly bundle step adds `components: {}`.
     let output = generate(r#"{"openapi":"3.1.0"}"#, &Options::default()).unwrap();
     insta::assert_snapshot!(output, @r"
     export type paths = Record<string, never>;
     export type webhooks = Record<string, never>;
-    export type components = Record<string, never>;
+    export interface components {
+        schemas: never;
+        responses: never;
+        parameters: never;
+        requestBodies: never;
+        headers: never;
+        pathItems: never;
+    }
     export type $defs = Record<string, never>;
     export type operations = Record<string, never>;
     export type Routes = Record<string, never>;
@@ -43,17 +51,52 @@ fn empty_spec_has_every_root() {
 }
 
 #[test]
-fn refuses_discriminators() {
-    let spec =
-        r#"{"components":{"schemas":{"A":{"oneOf":[],"discriminator":{"propertyName":"kind"}}}}}"#;
-    assert!(matches!(
-        generate(spec, &Options::default()),
-        Err(Error::Unsupported {
-            feature: "discriminator",
-            ..
-        })
-    ));
-    insta::assert_snapshot!(error(spec), @"#/components/schemas/A: discriminator is not supported yet");
+fn components_that_are_not_objects() {
+    // As openapi-typescript 7.13: falsy and arrays read as `{}`, truthy primitives as absent.
+    let components = |value: &str| {
+        let spec = format!(r#"{{"openapi":"3.1.0","components":{value}}}"#);
+        let output = generate(&spec, &Options::default()).unwrap();
+        output.lines().nth(2).unwrap().to_owned()
+    };
+    for value in ["null", "false", "0", r#""""#, "[]", "[1]", "{}"] {
+        assert_eq!(
+            components(value),
+            "export interface components {",
+            "{value}"
+        );
+    }
+    for value in ["true", "1", r#""x""#] {
+        let want = "export type components = Record<string, never>;";
+        assert_eq!(components(value), want, "{value}");
+    }
+}
+
+#[test]
+fn refuses_unresolvable_discriminator_mappings() {
+    // As openapi-typescript 7.13, whose Redocly step resolves mapping values as $refs: a plain
+    // schema name fails like a dangling pointer. tests/fixtures/discriminators.json has the
+    // supported cases.
+    let spec = |target: &str| {
+        format!(
+            r##"{{"components":{{"schemas":{{
+                "A":{{"type":"object","discriminator":{{"propertyName":"t","mapping":{{"b":{target}}}}}}},
+                "B":{{"allOf":[{{"$ref":"#/components/schemas/A"}}]}}}}}}}}"##
+        )
+    };
+    let at = "#/components/schemas/A/discriminator/mapping/b";
+    for target in [r#""B""#, r#""""#, r##""#/components/schemas/Nope""##] {
+        assert_eq!(
+            error(&spec(target)),
+            format!("{at}: can't resolve $ref"),
+            "{target}"
+        );
+    }
+    insta::assert_snapshot!(error(&spec("5")), @"#/components/schemas/A/discriminator/mapping/b: discriminator mapping must be a string");
+    assert!(generate(&spec(r##""#/components/schemas/B""##), &Options::default()).is_ok());
+
+    // A property named `discriminator` is a schema, not a discriminator object.
+    let property = r#"{"components":{"schemas":{"A":{"type":"object","properties":{"discriminator":{"type":"object","mapping":{"x":"Nope"}}}}}}}"#;
+    assert!(generate(property, &Options::default()).is_ok());
 }
 
 #[test]

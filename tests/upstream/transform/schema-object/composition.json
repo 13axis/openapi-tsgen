@@ -1,0 +1,767 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/composition.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "polymorphic > nullable",
+      "at": "test/transform/schema-object/composition.test.ts:13",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "boolean",
+          "number",
+          "null"
+        ]
+      },
+      "want": "string | boolean | number | null"
+    },
+    {
+      "title": "polymorphic > enum + nullable",
+      "at": "test/transform/schema-object/composition.test.ts:23",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          null,
+          "blue",
+          "green",
+          "yellow"
+        ]
+      },
+      "want": "null | \"blue\" | \"green\" | \"yellow\""
+    },
+    {
+      "title": "polymorphic > enum + nullable (null missing in enum)",
+      "at": "test/transform/schema-object/composition.test.ts:34",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "blue",
+          "green",
+          "yellow"
+        ]
+      },
+      "want": "\"blue\" | \"green\" | \"yellow\" | null"
+    },
+    {
+      "title": "polymorphic > enum + nullable (null missing in enum, falsy value in enum",
+      "at": "test/transform/schema-object/composition.test.ts:45",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "",
+          "blue",
+          "green",
+          "yellow"
+        ]
+      },
+      "want": "\"\" | \"blue\" | \"green\" | \"yellow\" | null"
+    },
+    {
+      "title": "oneOf > primitives",
+      "at": "test/transform/schema-object/composition.test.ts:56",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      },
+      "want": "string | number"
+    },
+    {
+      "title": "oneOf > string const",
+      "at": "test/transform/schema-object/composition.test.ts:64",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "hello"
+          },
+          {
+            "type": "string",
+            "const": "world"
+          }
+        ]
+      },
+      "want": "\"hello\" | \"world\""
+    },
+    {
+      "title": "oneOf > number const",
+      "at": "test/transform/schema-object/composition.test.ts:77",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "type": "number",
+            "const": 0
+          },
+          {
+            "type": "number",
+            "const": 1
+          }
+        ]
+      },
+      "want": "0 | 1"
+    },
+    {
+      "title": "oneOf > nullable",
+      "at": "test/transform/schema-object/composition.test.ts:90",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "want": "number | string | null"
+    },
+    {
+      "title": "oneOf > nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/composition.test.ts:100",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "nullable": true
+      },
+      "want": "(number | string) | null"
+    },
+    {
+      "title": "oneOf > object without properties",
+      "at": "test/transform/schema-object/composition.test.ts:111",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "string": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "boolean": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "want": "{\n    string?: string;\n} | {\n    boolean?: boolean;\n}"
+    },
+    {
+      "title": "oneOf > object with properties",
+      "at": "test/transform/schema-object/composition.test.ts:129",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "foo": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "bar": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "baz": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    baz?: string;\n} & ({\n    foo?: string;\n} | {\n    bar?: string;\n})"
+    },
+    {
+      "title": "oneOf > polymorphic",
+      "at": "test/transform/schema-object/composition.test.ts:152",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": [
+          "null",
+          "integer",
+          "string"
+        ]
+      },
+      "want": "null | number | string"
+    },
+    {
+      "title": "enum > acting as oneOf",
+      "at": "test/transform/schema-object/composition.test.ts:163",
+      "path": "#/components/schemas/schema-object",
+      "root": {
+        "components": {
+          "schemas": {
+            "simple-user": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "team": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "organization": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "additionalProperties": true,
+        "enum": [
+          {
+            "$ref": "#/components/schemas/simple-user"
+          },
+          {
+            "$ref": "#/components/schemas/team"
+          },
+          {
+            "$ref": "#/components/schemas/organization"
+          }
+        ]
+      },
+      "want": "{\n    [key: string]: unknown;\n} & (components[\"schemas\"][\"simple-user\"] | components[\"schemas\"][\"team\"] | components[\"schemas\"][\"organization\"])"
+    },
+    {
+      "title": "discriminator > allOf",
+      "at": "test/transform/schema-object/composition.test.ts:202",
+      "path": "#/components/schemas/schema-object",
+      "root": {
+        "components": {
+          "schemas": {
+            "parent": {
+              "propertyName": "operation",
+              "mapping": {
+                "test": "#/components/schemas/schema-object"
+              }
+            }
+          }
+        }
+      },
+      "discriminators": {
+        "objects": {
+          "#/components/schemas/schema-object": {
+            "propertyName": "operation",
+            "mapping": {
+              "test": "#/components/schemas/schema-object"
+            }
+          },
+          "#/components/schemas/parent": {
+            "propertyName": "operation",
+            "mapping": {
+              "test": "#/components/schemas/schema-object"
+            }
+          }
+        },
+        "refsHandled": []
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/parent"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "string": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "want": "{\n    operation: \"test\";\n} & (Omit<components[\"schemas\"][\"parent\"], \"operation\"> & {\n    string?: string;\n})"
+    },
+    {
+      "title": "discriminator > oneOf",
+      "at": "test/transform/schema-object/composition.test.ts:257",
+      "path": "#/components/schemas/Pet",
+      "root": {
+        "components": {
+          "schemas": {
+            "Pet": {
+              "propertyName": "petType",
+              "oneOf": [
+                "#/components/schemas/Cat"
+              ]
+            }
+          }
+        }
+      },
+      "discriminators": {
+        "objects": {
+          "#/components/schemas/Pet": {
+            "propertyName": "petType"
+          },
+          "#/components/schemas/Cat": {
+            "propertyName": "petType"
+          },
+          "#/components/schemas/Dog": {
+            "propertyName": "petType"
+          }
+        },
+        "refsHandled": []
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Cat"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ]
+      },
+      "want": "components[\"schemas\"][\"Cat\"] | components[\"schemas\"][\"Dog\"]"
+    },
+    {
+      "title": "discriminator > oneOf inside object",
+      "at": "test/transform/schema-object/composition.test.ts:299",
+      "path": "#/components/schemas/Pet",
+      "root": {
+        "components": {
+          "schemas": {
+            "Pet": {
+              "propertyName": "petType",
+              "oneOf": [
+                "#/components/schemas/Cat"
+              ]
+            }
+          }
+        }
+      },
+      "discriminators": {
+        "objects": {
+          "#/components/schemas/Pet": {
+            "propertyName": "petType"
+          },
+          "#/components/schemas/Cat": {
+            "propertyName": "petType"
+          },
+          "#/components/schemas/Dog": {
+            "propertyName": "petType"
+          }
+        },
+        "refsHandled": []
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Cat"
+          },
+          {
+            "$ref": "#/components/schemas/Dog"
+          }
+        ]
+      },
+      "want": "{\n    name: string;\n} & (components[\"schemas\"][\"Cat\"] | components[\"schemas\"][\"Dog\"])"
+    },
+    {
+      "title": "discriminator > oneOf + null + implicit mapping",
+      "at": "test/transform/schema-object/composition.test.ts:349",
+      "path": "#/components/schemas/schema-object",
+      "root": {
+        "components": {
+          "schemas": {
+            "parent": {
+              "propertyName": "operation"
+            }
+          }
+        }
+      },
+      "discriminators": {
+        "objects": {
+          "#/components/schemas/schema-object": {
+            "propertyName": "operation"
+          },
+          "#/components/schemas/parent": {
+            "propertyName": "operation"
+          }
+        },
+        "refsHandled": []
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/parent"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "want": "components[\"schemas\"][\"parent\"] | null"
+    },
+    {
+      "title": "discriminator > escape",
+      "at": "test/transform/schema-object/composition.test.ts:385",
+      "path": "#/components/schemas/schema-object",
+      "root": {
+        "components": {
+          "schemas": {
+            "parent": {
+              "propertyName": "@type",
+              "mapping": {
+                "test": "#/components/schemas/schema-object"
+              }
+            }
+          }
+        }
+      },
+      "discriminators": {
+        "objects": {
+          "#/components/schemas/schema-object": {
+            "propertyName": "@type",
+            "mapping": {
+              "test": "#/components/schemas/schema-object"
+            }
+          },
+          "#/components/schemas/parent": {
+            "propertyName": "@type",
+            "mapping": {
+              "test": "#/components/schemas/schema-object"
+            }
+          }
+        },
+        "refsHandled": []
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/parent"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "string": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "want": "{\n    \"@type\": \"test\";\n} & (Omit<components[\"schemas\"][\"parent\"], \"@type\"> & {\n    string?: string;\n})"
+    },
+    {
+      "title": "discriminator > automatic propertyName",
+      "at": "test/transform/schema-object/composition.test.ts:440",
+      "path": "#/components/schemas/Dog",
+      "root": {
+        "components": {
+          "schemas": {
+            "Pet": {
+              "propertyName": "_petType"
+            }
+          }
+        }
+      },
+      "discriminators": {
+        "objects": {
+          "#/components/schemas/Pet": {
+            "propertyName": "_petType"
+          },
+          "#/components/schemas/Dog": {
+            "propertyName": "_petType"
+          }
+        },
+        "refsHandled": []
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Pet"
+          }
+        ],
+        "properties": {
+          "bark": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "want": "{\n    _petType: \"Dog\";\n    bark?: boolean;\n} & Omit<components[\"schemas\"][\"Pet\"], \"_petType\">"
+    },
+    {
+      "title": "allOf > basic",
+      "at": "test/transform/schema-object/composition.test.ts:484",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "number"
+              },
+              "blue": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "red",
+              "blue"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "green": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "green"
+            ]
+          }
+        ]
+      },
+      "want": "{\n    red: number;\n    blue: number;\n} & {\n    green: number;\n}"
+    },
+    {
+      "title": "allOf > sibling required",
+      "at": "test/transform/schema-object/composition.test.ts:510",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "required": [
+          "red",
+          "blue",
+          "green"
+        ],
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "number"
+              },
+              "blue": {
+                "type": "number"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "green": {
+                "type": "number"
+              }
+            }
+          }
+        ]
+      },
+      "want": "{\n    red: number;\n    blue: number;\n} & {\n    green: number;\n}"
+    },
+    {
+      "title": "allOf > core properties",
+      "at": "test/transform/schema-object/composition.test.ts:532",
+      "path": "#/components/schemas/schema-object",
+      "root": {
+        "components": {
+          "schemas": {
+            "Price": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "currency"
+              ]
+            },
+            "Product": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          }
+        },
+        "required": [
+          "price",
+          "name"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Product"
+          }
+        ]
+      },
+      "want": "{\n    price: components[\"schemas\"][\"Price\"];\n} & WithRequired<components[\"schemas\"][\"Product\"], \"name\">"
+    },
+    {
+      "title": "anyOf > basic",
+      "at": "test/transform/schema-object/composition.test.ts:583",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "red"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "blue": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "blue"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "green": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "green"
+            ]
+          }
+        ]
+      },
+      "want": "{\n    red: number;\n} | {\n    blue: number;\n} | {\n    green: number;\n}"
+    }
+  ]
+}

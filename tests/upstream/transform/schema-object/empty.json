@@ -1,0 +1,31 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/empty.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "true",
+      "at": "test/transform/schema-object/empty.test.ts:13",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": true,
+      "want": "unknown"
+    },
+    {
+      "title": "false",
+      "at": "test/transform/schema-object/empty.test.ts:21",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": false,
+      "want": "never"
+    },
+    {
+      "title": "empty object",
+      "at": "test/transform/schema-object/empty.test.ts:29",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {},
+      "want": "unknown"
+    }
+  ]
+}

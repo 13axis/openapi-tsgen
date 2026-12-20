@@ -1,0 +1,220 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/string.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/schema-object/string.test.ts:13",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string"
+      },
+      "want": "string"
+    },
+    {
+      "title": "enum",
+      "at": "test/transform/schema-object/string.test.ts:21",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "enum": [
+          "blue",
+          "green",
+          "yellow",
+          ""
+        ]
+      },
+      "want": "\"blue\" | \"green\" | \"yellow\" | \"\""
+    },
+    {
+      "title": "enum (inferred)",
+      "at": "test/transform/schema-object/string.test.ts:29",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "properties": {
+          "status": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ]
+          }
+        }
+      },
+      "want": "{\n    /** @enum {unknown} */\n    status?: \"complete\" | \"incomplete\";\n}"
+    },
+    {
+      "title": "enum (whitespace)",
+      "at": "test/transform/schema-object/string.test.ts:40",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "enum": [
+          " blue",
+          "green ",
+          " ",
+          ""
+        ]
+      },
+      "want": "\" blue\" | \"green \" | \" \" | \"\""
+    },
+    {
+      "title": "enum (UTF-8)",
+      "at": "test/transform/schema-object/string.test.ts:48",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "enum": [
+          "赤",
+          "青",
+          "緑"
+        ]
+      },
+      "want": "\"赤\" | \"青\" | \"緑\""
+    },
+    {
+      "title": "enum (quotes)",
+      "at": "test/transform/schema-object/string.test.ts:56",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "enum": [
+          "\"",
+          "'",
+          "\"",
+          "`"
+        ]
+      },
+      "want": "\"\\\"\" | \"'\" | \"\\\"\" | \"`\""
+    },
+    {
+      "title": "nullable",
+      "at": "test/transform/schema-object/string.test.ts:64",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "want": "string | null"
+    },
+    {
+      "title": "nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/string.test.ts:72",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "nullable": true
+      },
+      "want": "string | null"
+    },
+    {
+      "title": "enum + nullable",
+      "at": "test/transform/schema-object/string.test.ts:80",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "want": "\"A\" | \"B\" | \"C\" | null"
+    },
+    {
+      "title": "enum + nullable + null value",
+      "at": "test/transform/schema-object/string.test.ts:87",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "A",
+          "B",
+          "C",
+          null
+        ]
+      },
+      "want": "\"A\" | \"B\" | \"C\" | null"
+    },
+    {
+      "title": "enum + nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/string.test.ts:94",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B",
+          "C"
+        ],
+        "nullable": true
+      },
+      "want": "\"A\" | \"B\" | \"C\" | null"
+    },
+    {
+      "title": "default + nullable",
+      "at": "test/transform/schema-object/string.test.ts:101",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "default": "en"
+      },
+      "want": "string | null"
+    },
+    {
+      "title": "default + nullable + enum",
+      "at": "test/transform/schema-object/string.test.ts:108",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "en",
+          "es",
+          "fr",
+          "de"
+        ],
+        "default": "en"
+      },
+      "want": "\"en\" | \"es\" | \"fr\" | \"de\" | null"
+    },
+    {
+      "title": "default + nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/string.test.ts:115",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string",
+        "default": "en",
+        "nullable": true
+      },
+      "want": "string | null"
+    }
+  ]
+}

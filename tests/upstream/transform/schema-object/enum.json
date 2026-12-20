@@ -1,0 +1,22 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/enum.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "document",
+  "cases": [
+    {
+      "title": "options > enum: false and conditionalEnums: false",
+      "at": "test/transform/schema-object/enum.test.ts:6",
+      "unsupported": "a call to createTestContext"
+    },
+    {
+      "title": "options > enum: true and conditionalEnums: false",
+      "at": "test/transform/schema-object/enum.test.ts:77",
+      "unsupported": "a call to createTestContext"
+    },
+    {
+      "title": "options > enum: true and conditionalEnums: true",
+      "at": "test/transform/schema-object/enum.test.ts:161",
+      "unsupported": "a call to createTestContext"
+    }
+  ]
+}

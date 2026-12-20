@@ -1,0 +1,67 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/number.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/schema-object/number.test.ts:13",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "number"
+      },
+      "want": "number"
+    },
+    {
+      "title": "enum",
+      "at": "test/transform/schema-object/number.test.ts:21",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "number",
+        "enum": [
+          -50,
+          50,
+          100,
+          200
+        ]
+      },
+      "want": "-50 | 50 | 100 | 200"
+    },
+    {
+      "title": "integer",
+      "at": "test/transform/schema-object/number.test.ts:29",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "integer"
+      },
+      "want": "number"
+    },
+    {
+      "title": "nullable",
+      "at": "test/transform/schema-object/number.test.ts:37",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "want": "number | null"
+    },
+    {
+      "title": "nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/number.test.ts:45",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "number",
+        "nullable": true
+      },
+      "want": "number | null"
+    }
+  ]
+}

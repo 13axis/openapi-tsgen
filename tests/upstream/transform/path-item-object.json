@@ -1,0 +1,245 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/path-item-object.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "path-item",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/path-item-object.test.ts:13",
+      "path": "#/paths/~1get-item",
+      "defaultNonNullable": true,
+      "given": {
+        "get": {
+          "description": "Basic GET",
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "success": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "success"
+                    ]
+                  }
+                }
+              }
+            },
+            "404": {
+              "$ref": "#/components/responses/NotFound"
+            },
+            "5xx": {
+              "description": "Server error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "message"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "put": {
+          "description": "Basic PUT",
+          "requestbody": {
+            "application/json": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            },
+            "404": {
+              "$ref": "#/components/responses/NotFound"
+            }
+          }
+        },
+        "post": {
+          "description": "Basic POST",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            },
+            "404": {
+              "$ref": "#/components/responses/NotFound"
+            }
+          }
+        },
+        "delete": {
+          "description": "Basic DELETE",
+          "requestbody": {
+            "application/json": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            },
+            "404": {
+              "$ref": "#/components/responses/NotFound"
+            }
+          }
+        },
+        "options": {
+          "description": "Basic OPTIONS",
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            }
+          }
+        },
+        "head": {
+          "description": "Basic HEAD",
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            }
+          }
+        },
+        "patch": {
+          "description": "Basic PATCH",
+          "requestbody": {
+            "application/json": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            },
+            "404": {
+              "$ref": "#/components/responses/NotFound"
+            }
+          }
+        },
+        "trace": {
+          "description": "Basic TRACE",
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/AllGood"
+            }
+          }
+        }
+      },
+      "want": "{\n    parameters: {\n        query?: never;\n        header?: never;\n        path?: never;\n        cookie?: never;\n    };\n    /** @description Basic GET */\n    get: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            /** @description OK */\n            200: {\n                headers: {\n                    [name: string]: unknown;\n                };\n                content: {\n                    \"application/json\": {\n                        success: boolean;\n                    };\n                };\n            };\n            404: components[\"responses\"][\"NotFound\"];\n            /** @description Server error */\n            \"5xx\": {\n                headers: {\n                    [name: string]: unknown;\n                };\n                content: {\n                    \"application/json\": {\n                        message: string;\n                        code?: string;\n                    };\n                };\n            };\n        };\n    };\n    /** @description Basic PUT */\n    put: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n            404: components[\"responses\"][\"NotFound\"];\n        };\n    };\n    /** @description Basic POST */\n    post: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: {\n            content: {\n                \"application/json\": components[\"schemas\"][\"User\"];\n            };\n        };\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n            404: components[\"responses\"][\"NotFound\"];\n        };\n    };\n    /** @description Basic DELETE */\n    delete: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n            404: components[\"responses\"][\"NotFound\"];\n        };\n    };\n    /** @description Basic OPTIONS */\n    options: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n        };\n    };\n    /** @description Basic HEAD */\n    head: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n        };\n    };\n    /** @description Basic PATCH */\n    patch: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n            404: components[\"responses\"][\"NotFound\"];\n        };\n    };\n    /** @description Basic TRACE */\n    trace: {\n        parameters: {\n            query?: never;\n            header?: never;\n            path?: never;\n            cookie?: never;\n        };\n        requestBody?: never;\n        responses: {\n            200: components[\"responses\"][\"AllGood\"];\n        };\n    };\n}"
+    },
+    {
+      "title": "operations",
+      "at": "test/transform/path-item-object.test.ts:259",
+      "path": "#/paths/~1get-item",
+      "defaultNonNullable": true,
+      "given": {
+        "get": {
+          "description": "Get a user",
+          "operationId": "getUser",
+          "responses": {
+            "200": {
+              "description": "Get User",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "content-type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "want": "{\n    parameters: {\n        query?: never;\n        header?: never;\n        path?: never;\n        cookie?: never;\n    };\n    /** @description Get a user */\n    get: operations[\"getUser\"];\n    put?: never;\n    post?: never;\n    delete?: never;\n    options?: never;\n    head?: never;\n    patch?: never;\n    trace?: never;\n}"
+    },
+    {
+      "title": "$ref",
+      "at": "test/transform/path-item-object.test.ts:305",
+      "path": "#/paths/~1get-item",
+      "defaultNonNullable": true,
+      "given": {
+        "get": {
+          "$ref": "#/components/schemas/GetUserOperation"
+        }
+      },
+      "want": "{\n    parameters: {\n        query?: never;\n        header?: never;\n        path?: never;\n        cookie?: never;\n    };\n    get: components[\"schemas\"][\"GetUserOperation\"];\n    put?: never;\n    post?: never;\n    delete?: never;\n    options?: never;\n    head?: never;\n    patch?: never;\n    trace?: never;\n}"
+    },
+    {
+      "title": "options > excludeDeprecated: true",
+      "at": "test/transform/path-item-object.test.ts:332",
+      "path": "#/paths/~1get-item",
+      "defaultNonNullable": true,
+      "given": {
+        "get": {
+          "deprecated": true
+        }
+      },
+      "want": "{\n    parameters: {\n        query?: never;\n        header?: never;\n        path?: never;\n        cookie?: never;\n    };\n    get?: never;\n    put?: never;\n    post?: never;\n    delete?: never;\n    options?: never;\n    head?: never;\n    patch?: never;\n    trace?: never;\n}",
+      "unsupported": "option excludeDeprecated"
+    },
+    {
+      "title": "parameters > header and cookie have same name param1",
+      "at": "test/transform/path-item-object.test.ts:362",
+      "path": "#/paths/~1get-item",
+      "defaultNonNullable": true,
+      "given": {
+        "get": {
+          "parameters": [
+            {
+              "name": "param1",
+              "in": "header",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "description": "param1"
+            },
+            {
+              "name": "param1",
+              "in": "cookie",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "description": "param1"
+            }
+          ]
+        }
+      },
+      "want": "{\n    parameters: {\n        query?: never;\n        header?: never;\n        path?: never;\n        cookie?: never;\n    };\n    get: {\n        parameters: {\n            query?: never;\n            header: {\n                /** @description param1 */\n                param1: string;\n            };\n            path?: never;\n            cookie: {\n                /** @description param1 */\n                param1: string;\n            };\n        };\n        requestBody?: never;\n        responses: never;\n    };\n    put?: never;\n    post?: never;\n    delete?: never;\n    options?: never;\n    head?: never;\n    patch?: never;\n    trace?: never;\n}"
+    }
+  ]
+}

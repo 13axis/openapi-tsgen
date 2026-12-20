@@ -1,0 +1,132 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/paths-enum.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "paths-enum",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/paths-enum.test.ts:9",
+      "defaultNonNullable": true,
+      "given": {
+        "/api/v1/user": {
+          "get": {}
+        }
+      },
+      "want": "export enum ApiPaths {\n    GetApiV1User = \"/api/v1/user\"\n}",
+      "unsupported": "option makePathsEnum"
+    },
+    {
+      "title": "basic with path parameter",
+      "at": "test/transform/paths-enum.test.ts:22",
+      "defaultNonNullable": true,
+      "given": {
+        "/api/v1/user/{user_id}": {
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "description": "Page number."
+            }
+          ],
+          "get": {
+            "parameters": [
+              {
+                "name": "user_id",
+                "in": "path",
+                "description": "User ID."
+              }
+            ]
+          }
+        }
+      },
+      "want": "export enum ApiPaths {\n    GetApiV1User = \"/api/v1/user/{user_id}\"\n}",
+      "unsupported": "option makePathsEnum"
+    },
+    {
+      "title": "with operationId",
+      "at": "test/transform/paths-enum.test.ts:45",
+      "defaultNonNullable": true,
+      "given": {
+        "/api/v1/user/{user_id}": {
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "description": "Page number."
+            }
+          ],
+          "get": {
+            "operationId": "GetUserById",
+            "parameters": [
+              {
+                "name": "user_id",
+                "in": "path",
+                "description": "User ID."
+              }
+            ]
+          }
+        }
+      },
+      "want": "export enum ApiPaths {\n    GetUserById = \"/api/v1/user/{user_id}\"\n}",
+      "unsupported": "option makePathsEnum"
+    },
+    {
+      "title": "with and without operationId",
+      "at": "test/transform/paths-enum.test.ts:69",
+      "defaultNonNullable": true,
+      "given": {
+        "/api/v1/user/{user_id}": {
+          "parameters": [
+            {
+              "name": "page",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "description": "Page number."
+            }
+          ],
+          "get": {
+            "operationId": "GetUserById",
+            "parameters": [
+              {
+                "name": "user_id",
+                "in": "path",
+                "description": "User ID."
+              }
+            ]
+          },
+          "post": {
+            "parameters": [
+              {
+                "name": "user_id",
+                "in": "path",
+                "description": "User ID."
+              }
+            ]
+          }
+        }
+      },
+      "want": "export enum ApiPaths {\n    GetUserById = \"/api/v1/user/{user_id}\",\n    PostApiV1User = \"/api/v1/user/{user_id}\"\n}",
+      "unsupported": "option makePathsEnum"
+    },
+    {
+      "title": "invalid method",
+      "at": "test/transform/paths-enum.test.ts:97",
+      "defaultNonNullable": true,
+      "given": {
+        "/api/v1/user": {
+          "invalidMethod": {}
+        }
+      },
+      "want": "export enum ApiPaths {\n}",
+      "unsupported": "option makePathsEnum"
+    }
+  ]
+}

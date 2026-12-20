@@ -1,0 +1,713 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/object.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/schema-object/object.test.ts:13",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "required"
+        ]
+      },
+      "want": "{\n    required: boolean;\n    optional?: boolean;\n}"
+    },
+    {
+      "title": "property > boolean",
+      "at": "test/transform/schema-object/object.test.ts:31",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "required": [
+          "truthy",
+          "falsy"
+        ],
+        "properties": {
+          "truthy": true,
+          "falsy": false
+        }
+      },
+      "want": "{\n    truthy: unknown;\n    falsy: never;\n}"
+    },
+    {
+      "title": "empty",
+      "at": "test/transform/schema-object/object.test.ts:48",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object"
+      },
+      "want": "Record<string, never>"
+    },
+    {
+      "title": "additionalProperties > basic",
+      "at": "test/transform/schema-object/object.test.ts:56",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "want": "{\n    property?: boolean;\n} & {\n    [key: string]: string;\n}"
+    },
+    {
+      "title": "additionalProperties > no properties",
+      "at": "test/transform/schema-object/object.test.ts:72",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "want": "{\n    [key: string]: string;\n}"
+    },
+    {
+      "title": "additionalProperties > true",
+      "at": "test/transform/schema-object/object.test.ts:81",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      },
+      "want": "{\n    property?: number;\n} & {\n    [key: string]: unknown;\n}"
+    },
+    {
+      "title": "additionalProperties > empty object",
+      "at": "test/transform/schema-object/object.test.ts:92",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "additionalProperties": {}
+      },
+      "want": "{\n    [key: string]: unknown;\n}"
+    },
+    {
+      "title": "patternProperties > empty object",
+      "at": "test/transform/schema-object/object.test.ts:102",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "patternProperties": {}
+      },
+      "want": "Record<string, never>"
+    },
+    {
+      "title": "patternProperties > empty object with options.additionalProperties=true",
+      "at": "test/transform/schema-object/object.test.ts:109",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "patternProperties": {}
+      },
+      "want": "{\n    [key: string]: unknown;\n}",
+      "unsupported": "option additionalProperties"
+    },
+    {
+      "title": "patternProperties > basic",
+      "at": "test/transform/schema-object/object.test.ts:122",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "patternProperties": {
+          "^a": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    [key: string]: string;\n}"
+    },
+    {
+      "title": "patternProperties > enum",
+      "at": "test/transform/schema-object/object.test.ts:131",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "patternProperties": {
+          "^a": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        }
+      },
+      "want": "{\n    [key: string]: \"a\" | \"b\" | \"c\";\n}"
+    },
+    {
+      "title": "patternProperties > multiple patterns",
+      "at": "test/transform/schema-object/object.test.ts:140",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "patternProperties": {
+          "^a": {
+            "type": "string"
+          },
+          "^b": {
+            "type": "number"
+          }
+        }
+      },
+      "want": "{\n    [key: string]: string | number;\n}"
+    },
+    {
+      "title": "patternProperties > additional=true and patterns",
+      "at": "test/transform/schema-object/object.test.ts:149",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "additionalProperties": true,
+        "patternProperties": {
+          "^a": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    [key: string]: unknown | string;\n}"
+    },
+    {
+      "title": "patternProperties > additional and patterns",
+      "at": "test/transform/schema-object/object.test.ts:162",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "number"
+        },
+        "patternProperties": {
+          "^a": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    [key: string]: number | string;\n}"
+    },
+    {
+      "title": "patternProperties > patterns with options.additionalProperties=true",
+      "at": "test/transform/schema-object/object.test.ts:175",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "patternProperties": {
+          "^a": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    [key: string]: unknown | string;\n}",
+      "unsupported": "option additionalProperties"
+    },
+    {
+      "title": "nullable",
+      "at": "test/transform/schema-object/object.test.ts:191",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "string": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    string?: string;\n} | null"
+    },
+    {
+      "title": "nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/object.test.ts:204",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "string": {
+            "type": "string"
+          }
+        },
+        "nullable": true
+      },
+      "want": "{\n    string?: string;\n} | null"
+    },
+    {
+      "title": "default",
+      "at": "test/transform/schema-object/object.test.ts:218",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "requiredDefault": {
+            "type": "boolean",
+            "default": false
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "optionalDefault": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "required",
+          "requiredDefault"
+        ]
+      },
+      "want": "{\n    required: boolean;\n    /** @default false */\n    requiredDefault: boolean;\n    optional?: boolean;\n    /** @default false */\n    optionalDefault: boolean;\n}"
+    },
+    {
+      "title": "default > options.defaultNonNullable: false",
+      "at": "test/transform/schema-object/object.test.ts:242",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": false,
+      "given": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "requiredDefault": {
+            "type": "boolean",
+            "default": false
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "optionalDefault": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "required",
+          "requiredDefault"
+        ]
+      },
+      "want": "{\n    required: boolean;\n    /** @default false */\n    requiredDefault: boolean;\n    optional?: boolean;\n    /** @default false */\n    optionalDefault?: boolean;\n}"
+    },
+    {
+      "title": "const > string",
+      "at": "test/transform/schema-object/object.test.ts:269",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "constant": {
+            "type": "string",
+            "const": "a"
+          }
+        },
+        "required": [
+          "constant"
+        ]
+      },
+      "want": "{\n    /** @constant */\n    constant: \"a\";\n}"
+    },
+    {
+      "title": "const > string (inferred)",
+      "at": "test/transform/schema-object/object.test.ts:284",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "const": "99"
+      },
+      "want": "\"99\""
+    },
+    {
+      "title": "const > number",
+      "at": "test/transform/schema-object/object.test.ts:292",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "constant": {
+            "type": "number",
+            "const": 1
+          }
+        },
+        "required": [
+          "constant"
+        ]
+      },
+      "want": "{\n    /** @constant */\n    constant: 1;\n}"
+    },
+    {
+      "title": "const > number (inferred)",
+      "at": "test/transform/schema-object/object.test.ts:307",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "const": 300
+      },
+      "want": "300"
+    },
+    {
+      "title": "const > number (falsy value)",
+      "at": "test/transform/schema-object/object.test.ts:314",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "constant": {
+            "type": "number",
+            "const": 0
+          }
+        },
+        "required": [
+          "constant"
+        ]
+      },
+      "want": "{\n    /** @constant */\n    constant: 0;\n}"
+    },
+    {
+      "title": "JSONSchema > $defs",
+      "at": "test/transform/schema-object/object.test.ts:329",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "foo": {
+            "type": "string"
+          }
+        },
+        "$defs": {
+          "defEnum": {
+            "type": "string",
+            "enum": [
+              "one",
+              "two",
+              "three"
+            ]
+          }
+        }
+      },
+      "want": "{\n    foo?: string;\n    $defs: {\n        /** @enum {string} */\n        defEnum: \"one\" | \"two\" | \"three\";\n    };\n}"
+    },
+    {
+      "title": "x-* properties > ignored",
+      "at": "test/transform/schema-object/object.test.ts:351",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "string": {
+            "type": "string"
+          }
+        },
+        "x-extension": true
+      },
+      "want": "{\n    string?: string;\n}"
+    },
+    {
+      "title": "options > emptyObjectsUnknown: true",
+      "at": "test/transform/schema-object/object.test.ts:365",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object"
+      },
+      "want": "Record<string, unknown>",
+      "unsupported": "option emptyObjectsUnknown"
+    },
+    {
+      "title": "options > additionalProperties: true",
+      "at": "test/transform/schema-object/object.test.ts:376",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "string": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    string?: string;\n} & {\n    [key: string]: unknown;\n}",
+      "unsupported": "option additionalProperties"
+    },
+    {
+      "title": "options > immutable (string)",
+      "at": "test/transform/schema-object/object.test.ts:391",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "string"
+      },
+      "want": "string",
+      "unsupported": "option immutable"
+    },
+    {
+      "title": "options > immutable (array)",
+      "at": "test/transform/schema-object/object.test.ts:404",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "array": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "want": "{\n    readonly array?: readonly {\n        readonly [key: string]: unknown;\n    }[] | null;\n}",
+      "unsupported": "option immutable"
+    },
+    {
+      "title": "options > excludeDeprecated: true",
+      "at": "test/transform/schema-object/object.test.ts:431",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "new": {
+            "type": "string"
+          },
+          "old": {
+            "type": "string",
+            "deprecated": true
+          }
+        }
+      },
+      "want": "{\n    new?: string;\n}",
+      "unsupported": "option excludeDeprecated"
+    },
+    {
+      "title": "options > propertiesRequiredByDefault: true",
+      "at": "test/transform/schema-object/object.test.ts:450",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "string": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    string: string;\n}",
+      "unsupported": "option propertiesRequiredByDefault"
+    },
+    {
+      "title": "options > propertiesRequiredByDefault: true + array",
+      "at": "test/transform/schema-object/object.test.ts:463",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "required"
+        ]
+      },
+      "want": "{\n    required: boolean;\n    optional?: boolean;\n}",
+      "unsupported": "option propertiesRequiredByDefault"
+    },
+    {
+      "title": "options > two-dimensional array",
+      "at": "test/transform/schema-object/object.test.ts:484",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "array": {
+            "type": "array",
+            "items": {
+              "items": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            }
+          }
+        }
+      },
+      "want": "{\n    array?: [\n        string,\n        boolean\n    ][];\n}"
+    },
+    {
+      "title": "options > readWriteMarkers: true (readOnly)",
+      "at": "test/transform/schema-object/object.test.ts:520",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "want": "{\n    id?: $Read<number>;\n    name?: string;\n}",
+      "unsupported": "option readWriteMarkers"
+    },
+    {
+      "title": "options > readWriteMarkers: true (writeOnly)",
+      "at": "test/transform/schema-object/object.test.ts:540",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "want": "{\n    name?: string;\n    password?: $Write<string>;\n}",
+      "unsupported": "option readWriteMarkers"
+    },
+    {
+      "title": "options > readWriteMarkers: true (both)",
+      "at": "test/transform/schema-object/object.test.ts:560",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "want": "{\n    id?: $Read<number>;\n    name: string;\n    password?: $Write<string>;\n}",
+      "unsupported": "option readWriteMarkers"
+    },
+    {
+      "title": "options > readWriteMarkers: false (default, no markers)",
+      "at": "test/transform/schema-object/object.test.ts:583",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "readOnly": true
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "want": "{\n    readonly id?: number;\n    password?: string;\n}"
+    },
+    {
+      "title": "options > readWriteMarkers: true ($defs)",
+      "at": "test/transform/schema-object/object.test.ts:599",
+      "path": "#/schemas/components/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "object",
+        "properties": {
+          "foo": {
+            "type": "string"
+          }
+        },
+        "$defs": {
+          "readOnlyDef": {
+            "type": "string",
+            "readOnly": true
+          },
+          "writeOnlyDef": {
+            "type": "number",
+            "writeOnly": true
+          },
+          "normalDef": {
+            "type": "boolean"
+          }
+        }
+      },
+      "want": "{\n    foo?: string;\n    $defs: {\n        readOnlyDef: $Read<string>;\n        writeOnlyDef: $Write<number>;\n        normalDef: boolean;\n    };\n}",
+      "unsupported": "option readWriteMarkers"
+    }
+  ]
+}

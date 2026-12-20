@@ -1,0 +1,3 @@
+# openapi-typescript test cases this generator does not match on purpose, one per line:
+#   <file under tests/upstream, no .json> > <case title>  # reason
+# tests/upstream.rs fails on any other mismatch, and on a case listed here that passes.

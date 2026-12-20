@@ -1,0 +1,68 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/response-object.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "response",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/response-object.test.ts:13",
+      "path": "#/paths/~1get-item/responses/200",
+      "defaultNonNullable": true,
+      "given": {
+        "description": "basic",
+        "headers": {
+          "foo": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "content-type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url"
+              ]
+            }
+          }
+        }
+      },
+      "want": "{\n    headers: {\n        foo?: string;\n        [name: string]: unknown;\n    };\n    content: {\n        \"application/json\": {\n            url: string;\n            \"content-type\"?: string;\n        };\n    };\n}"
+    },
+    {
+      "title": "empty",
+      "at": "test/transform/response-object.test.ts:51",
+      "path": "#/paths/~1get-item/responses/200",
+      "defaultNonNullable": true,
+      "given": {
+        "description": "empty",
+        "headers": {
+          "some-header": {
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        }
+      },
+      "want": "{\n    headers: {\n        \"some-header\": string;\n        [name: string]: unknown;\n    };\n    content?: never;\n}"
+    },
+    {
+      "title": "no-content",
+      "at": "test/transform/response-object.test.ts:73",
+      "path": "#/paths/~1get-item/responses/200",
+      "defaultNonNullable": true,
+      "given": {},
+      "want": "{\n    headers: {\n        [name: string]: unknown;\n    };\n    content?: never;\n}"
+    }
+  ]
+}

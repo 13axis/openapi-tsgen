@@ -1,0 +1,54 @@
+{
+  "source": "openapi-typescript@7.13.0 packages/openapi-typescript/test/transform/schema-object/boolean.test.ts",
+  "license": "MIT, Copyright (c) 2020 Drew Powers; see tests/upstream/LICENSE",
+  "kind": "schema",
+  "cases": [
+    {
+      "title": "basic",
+      "at": "test/transform/schema-object/boolean.test.ts:13",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "boolean"
+      },
+      "want": "boolean"
+    },
+    {
+      "title": "enum",
+      "at": "test/transform/schema-object/boolean.test.ts:21",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "boolean",
+        "enum": [
+          false
+        ]
+      },
+      "want": "false"
+    },
+    {
+      "title": "nullable",
+      "at": "test/transform/schema-object/boolean.test.ts:29",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "want": "boolean | null"
+    },
+    {
+      "title": "nullable (deprecated syntax)",
+      "at": "test/transform/schema-object/boolean.test.ts:37",
+      "path": "#/components/schemas/schema-object",
+      "defaultNonNullable": true,
+      "given": {
+        "type": "boolean",
+        "nullable": true
+      },
+      "want": "boolean | null"
+    }
+  ]
+}
