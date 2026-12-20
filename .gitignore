@@ -1,3 +1,4 @@
 /target
 /bench/.out
 /compat/node_modules
+/node_modules

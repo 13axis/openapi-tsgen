@@ -1,0 +1,19 @@
+# pnpm settings for supply-chain safety. Node is only release tooling here (changesets); the
+# shipped packages have no dependencies besides the platform binaries.
+
+# Don't resolve a version until it has been on npm for 7 days (in minutes): most malicious
+# releases are caught and pulled within hours.
+minimumReleaseAge: 10080
+
+# Refuse a version that was published with weaker evidence than an earlier one (for example
+# without provenance after releases with it), the sign of a hijacked publish.
+trustPolicy: no-downgrade
+
+# Transitive dependencies must come from the registry, not git URLs or tarballs.
+blockExoticSubdeps: true
+
+# Dependencies' install scripts never run unless allowed here (`name: true`), and an unlisted
+# one that has a script fails the install rather than being skipped silently. None is allowed.
+# (pnpm 11+ reads allowBuilds; the older onlyBuiltDependencies is silently ignored.)
+strictDepBuilds: true
+allowBuilds: {}

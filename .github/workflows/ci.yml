@@ -4,28 +4,147 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, so advisories published since the last push are checked against unchanged code.
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing by default; each job asks for what it needs.
+permissions: {}
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Every action is pinned to a full commit SHA (tags can be moved), at a release at least 7 days
+# old. Dependabot proposes updates with the same 7-day cooldown.
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: Test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     env:
       CARGO_TERM_COLOR: always
       # Fail on a changed snapshot instead of writing a .snap.new.
       INSTA_UPDATE: "no"
     steps:
-      - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            static.rust-lang.org:443
+            index.crates.io:443
+            static.crates.io:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # rustup installs the toolchain rust-toolchain.toml names.
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       # Includes openapi-typescript's own test cases (tests/upstream.rs).
       - run: cargo test --locked
+
+  supply-chain:
+    name: Supply chain
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            static.rust-lang.org:443
+            index.crates.io:443
+            static.crates.io:443
+            nodejs.org:443
+            registry.npmjs.org:443
+            api.osv.dev:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-deny,cargo-vet
+      # Vulnerabilities, unmaintained or yanked crates, licenses, sources: deny.toml.
+      - run: cargo deny --locked check
+      # Every dependency audited by a trusted party or explicitly exempted: supply-chain/.
+      - run: cargo vet --locked
+      # The release tooling (changesets), under pnpm-workspace.yaml's rules.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level low
+      - run: npm audit signatures
+      # OSV also lists known malicious packages, from the OpenSSF malicious-packages feed.
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: --lockfile=Cargo.lock --lockfile=pnpm-lock.yaml
+
+  workflows:
+    name: Workflow lint
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Workflow security lint: template injection, unpinned actions, excess permissions,
+      # credential persistence, impostor commits.
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          persona: pedantic
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            api.deps.dev:443
+            api.securityscorecards.dev:443
+      # Fails a pull request that adds a dependency with a known vulnerability of any severity,
+      # or a license outside the allowed list.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          # Zlib: foldhash (serde_json). ISC: the release tooling, not shipped.
+          allow-licenses: MIT, Apache-2.0, Unicode-3.0, Zlib, ISC
+          show-openssf-scorecard: true
+          comment-summary-in-pr: never

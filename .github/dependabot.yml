@@ -1,0 +1,34 @@
+# Weekly update pull requests. Each must pass CI, including cargo-deny, cargo-vet, OSV and
+# dependency review, before it can merge. The cooldown waits 7 days after a release, the same
+# rule as the pinned actions: most malicious releases are found and pulled within that time.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      cargo:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

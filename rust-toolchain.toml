@@ -1,0 +1,6 @@
+# One exact compiler for local builds, CI and releases, so a release binary can be rebuilt
+# from its tag. Bump it deliberately, in its own commit.
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

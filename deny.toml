@@ -1,0 +1,31 @@
+# cargo-deny policy: `cargo deny check` runs in CI on every push and pull request.
+
+[graph]
+all-features = true
+
+# Known vulnerabilities, unmaintained and yanked crates, from the RustSec advisory database.
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "all"
+# Each ignored advisory gets an id and a reason here; none so far.
+ignore = []
+
+# Licenses that can ship inside an MIT binary. Anything else fails the check.
+[licenses]
+version = 2
+confidence-threshold = 0.93
+# Zlib: foldhash, through serde_json's `preserve_order` map.
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Zlib"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = false
+
+# Crates come from crates.io only: no git dependencies, no other registries.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
