@@ -15,19 +15,19 @@ name: Release
 #   pnpm-workspace.yaml), with rights to push the version branch and open its pull request.
 # - Build jobs compile dependency code (build scripts, proc macros), so they get no
 #   publishing rights: no id-token, no secrets, no write access.
-# - Later jobs install nothing. They attest the exact files that were built (build
-#   provenance), create the GitHub release, and publish to npm with trusted publishing
-#   (a short-lived token npm issues to this workflow; no npm token is stored anywhere) and
-#   provenance.
-# - The npm job runs in the "npm" environment, which waits for a maintainer's approval.
-#   Each package's trusted publisher setting on npm names this workflow file and that
-#   environment, so nothing else can publish.
+# - Later jobs install nothing (but a hash-pinned npm). They attest the exact files that
+#   were built (build provenance), create the GitHub release, and stage the npm packages with
+#   trusted publishing (a short-lived token npm issues to this workflow; no npm token is
+#   stored anywhere) and provenance.
+# - Staged versions go live only when a maintainer approves them with 2FA (npm stage
+#   approve, or on npmjs.com): each package's trusted publisher may stage, not publish, and
+#   names this workflow file and the "npm" environment, so nothing else can even stage.
 # - Binaries are built with cargo-auditable, which embeds the dependency list, so
 #   `cargo audit bin` can check a released binary for vulnerable dependencies.
 #
 # Run it by hand (Actions > Release > Run workflow) to rehearse a release of the current
 # version: everything builds, nothing is attested, tagged or released, and the npm step is
-# `npm publish --dry-run`.
+# `npm stage publish --dry-run`.
 on:
   push:
     branches: [main]
@@ -370,18 +370,44 @@ jobs:
         with:
           name: release
           path: release
-      # Platform packages first, so the main package never points at a missing version.
-      - name: Publish
+      # Staged publishing (npm stage) needs npm 11.20 or later; Node 24 ships 11.19. Pinned by
+      # version and hash, at a release at least 7 days old.
+      - name: Install npm 11.21.3
+        env:
+          INTEGRITY: sha512-5Cf+jE+XctbhH/zjOOqXC+ity7eec/Tkk4Ql38tf6w+1htp2wYPHmE4c1R1Es3DY227Ac14+SLrlYJwkBicbTg==
+        run: |
+          npm pack npm@11.21.3 --silent
+          actual="sha512-$(openssl dgst -sha512 -binary npm-11.21.3.tgz | base64 -w0)"
+          if [ "$actual" != "$INTEGRITY" ]; then
+            echo "::error::npm-11.21.3.tgz has $actual, expected $INTEGRITY"
+            exit 1
+          fi
+          npm install -g ./npm-11.21.3.tgz # zizmor: ignore[adhoc-packages] hash checked above
+          rm npm-11.21.3.tgz
+          npm --version
+      # Stages every package: none goes live until a maintainer approves it with 2FA
+      # (`npm stage approve <id>` or on npmjs.com). Approve the platform packages before
+      # @axisma/openapi-tsgen, so it never points at a version that isn't live.
+      - name: Stage on npm
         env:
           DRY_RUN: ${{ github.event_name != 'push' }}
         run: |
-          # Trusted publishing needs npm 11.5.1 or later.
-          npm --version
-          flags="--provenance --access public"
-          if [ "$DRY_RUN" = "true" ]; then flags="$flags --dry-run"; fi
+          flags=(--provenance --access public)
+          if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); fi
           main="$(ls release/npm/axisma-openapi-tsgen-[0-9]*.tgz)"
           for tarball in release/npm/*.tgz; do
             [ "$tarball" = "$main" ] && continue
-            npm publish "$tarball" $flags
+            npm stage publish "$tarball" "${flags[@]}"
           done
-          npm publish "$main" $flags
+          npm stage publish "$main" "${flags[@]}"
+          {
+            echo "### Staged on npm: waiting for approval"
+            echo
+            echo "Approve with 2FA on npmjs.com, or with the commands below. Approve the five"
+            echo "platform packages first and @axisma/openapi-tsgen last."
+            echo
+            echo '```sh'
+            echo 'npm stage list'
+            echo 'npm stage approve <stage-id>'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
