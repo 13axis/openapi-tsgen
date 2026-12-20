@@ -172,9 +172,10 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: rustup target add "$TARGET"
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
-        with:
-          tool: cargo-auditable
+      # Built from crates.io at a pinned version, every crate checked against its checksum.
+      # (Prebuilt downloads fail on the Windows runners' certificate revocation check.)
+      - name: Install cargo-auditable
+        run: cargo install cargo-auditable --version 0.7.8 --locked
       # No build cache in a release build: a poisoned cache can't reach it.
       - name: Build
         env:

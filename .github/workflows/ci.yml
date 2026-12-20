@@ -82,7 +82,7 @@ jobs:
           persist-credentials: false
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
-          tool: cargo-deny,cargo-vet
+          tool: cargo-deny@0.22.3,cargo-vet@0.10.5
       # Vulnerabilities, unmaintained or yanked crates, licenses, sources: deny.toml.
       - run: cargo deny --locked check
       # Every dependency audited by a trusted party or explicitly exempted: supply-chain/.
