@@ -375,14 +375,15 @@ jobs:
       - name: Install npm 11.21.3
         env:
           INTEGRITY: sha512-5Cf+jE+XctbhH/zjOOqXC+ity7eec/Tkk4Ql38tf6w+1htp2wYPHmE4c1R1Es3DY227Ac14+SLrlYJwkBicbTg==
-        run: |
+        # The global install below is of a tarball whose hash this step checks first.
+        run: | # zizmor: ignore[adhoc-packages]
           npm pack npm@11.21.3 --silent
           actual="sha512-$(openssl dgst -sha512 -binary npm-11.21.3.tgz | base64 -w0)"
           if [ "$actual" != "$INTEGRITY" ]; then
             echo "::error::npm-11.21.3.tgz has $actual, expected $INTEGRITY"
             exit 1
           fi
-          npm install -g ./npm-11.21.3.tgz # zizmor: ignore[adhoc-packages] hash checked above
+          npm install -g ./npm-11.21.3.tgz
           rm npm-11.21.3.tgz
           npm --version
       # Stages every package: none goes live until a maintainer approves it with 2FA
