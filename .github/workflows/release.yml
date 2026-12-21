@@ -1,18 +1,19 @@
 name: Release
 
-# Releases follow changesets, as TanStack's do:
+# Releases follow changesets (see .changeset/README.md):
 #
 # 1. Pull requests add a changeset (`pnpm changeset`): the bump and a changelog line.
-# 2. On main, the version job collects pending changesets into a "Version Packages" pull
-#    request that bumps package.json, Cargo.toml and Cargo.lock, and updates CHANGELOG.md.
-# 3. Merging that pull request leaves main with no changesets and a version npm doesn't have
-#    yet; the next jobs build openapi-tsgen for each platform and release it: binaries on a
-#    GitHub release (tag vX.Y.Z), and npm packages (@axisma/openapi-tsgen plus one package
-#    per platform, which the package manager picks by os and cpu).
+# 2. A maintainer runs `pnpm run version` locally and opens the version pull request by
+#    hand: it bumps package.json, Cargo.toml and Cargo.lock, updates CHANGELOG.md and removes
+#    the changesets. (No workflow here can push branches or open pull requests.)
+# 3. Merging it leaves main with no changesets and a version npm doesn't have yet; the next
+#    jobs build openapi-tsgen for each platform and release it: binaries on a GitHub release
+#    (tag vX.Y.Z), and npm packages (@axisma/openapi-tsgen plus one package per platform,
+#    which the package manager picks by os and cpu).
 #
-# Unlike a single release job, the work is split by what it may touch:
-# - The version job runs changesets only (dependencies' install scripts are blocked by
-#   pnpm-workspace.yaml), with rights to push the version branch and open its pull request.
+# The work is split by what it may touch:
+# - The version job reads the repository only, and decides whether there is a version to
+#   release.
 # - Build jobs compile dependency code (build scripts, proc macros), so they get no
 #   publishing rights: no id-token, no secrets, no write access.
 # - Later jobs install nothing (but a hash-pinned npm). They attest the exact files that
@@ -45,11 +46,10 @@ env:
 
 jobs:
   version:
-    name: Version pull request
+    name: Check version
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # push the changeset-release/main branch
-      pull-requests: write # open or update the Version Packages pull request
+      contents: read # check out the repository
     outputs:
       release: ${{ steps.check.outputs.release }}
       version: ${{ steps.check.outputs.version }}
@@ -60,40 +60,22 @@ jobs:
           allowed-endpoints: >
             github.com:443
             api.github.com:443
-            objects.githubusercontent.com:443
-            release-assets.githubusercontent.com:443
             nodejs.org:443
             registry.npmjs.org:443
             *.actions.githubusercontent.com:443
             *.blob.core.windows.net:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # changelog entries link the commit that added each changeset
-          persist-credentials: false # changesets pushes through the GitHub API instead
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
-      - run: pnpm install --frozen-lockfile
-      # Commits go through the GitHub API, signed by GitHub.
-      - id: changesets
-        if: github.event_name == 'push'
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          version-script: pnpm run version
-          pr-title: "chore: version packages"
-          commit-message: "chore: version packages"
-          create-github-releases: false
-          push-git-tags: false
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       # Release when no changesets are pending and npm doesn't have this version yet.
       - id: check
         name: Is there a version to release?
         env:
           EVENT: ${{ github.event_name }}
-          PENDING: ${{ steps.changesets.outputs.has-changesets }}
         run: |
           version="$(node -p 'require("./package.json").version')"
           cargo="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
@@ -102,10 +84,11 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          pending="$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l)"
           if [ "$EVENT" != "push" ]; then
             echo "release=true" >> "$GITHUB_OUTPUT"
-          elif [ "$PENDING" = "true" ]; then
-            echo "Changesets pending: the Version Packages pull request is up to date."
+          elif [ "$pending" -gt 0 ]; then
+            echo "$pending changesets pending: run \`pnpm run version\` and open the version pull request."
             echo "release=false" >> "$GITHUB_OUTPUT"
           elif npm view "@axisma/openapi-tsgen@$version" version > /dev/null 2>&1; then
             echo "$version is already on npm."
