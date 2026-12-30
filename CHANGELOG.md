@@ -1,5 +1,11 @@
 # @axisma/openapi-tsgen
 
+## 0.2.1
+
+### Patch Changes
+
+- [`63d6dc0`](https://github.com/13axis/openapi-tsgen/commit/63d6dc0e5d44dfac8b70e397605f87cf1405fbb1) Thanks [@abellaismail7](https://github.com/abellaismail7)! - `--shared-shapes` no longer exports `S1`, `S2`…: the output ends with `export {};`.
+
 ## 0.2.0
 
 ### Minor Changes
