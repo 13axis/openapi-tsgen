@@ -51,6 +51,7 @@ fn run(kind: &str, case: &Value) -> Result<String, String> {
         let options = Options {
             default_non_nullable,
             routes: false,
+            ..Options::default()
         };
         generate_value(given, &options)
     } else {

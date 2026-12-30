@@ -4,7 +4,7 @@
 
 use crate::js;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     String,
     Number,
@@ -24,16 +24,18 @@ pub enum Ty {
     Union(Vec<Ty>),
     Intersection(Vec<Ty>),
     Object(Vec<Member>),
+    /// A reference to a shared object type (see `shapes`): `S1`.
+    Shape(usize),
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Member {
     /// The JSDoc comment text between `/*` and `*/`, e.g. `* @description Id `.
     pub doc: Option<String>,
     pub kind: MemberKind,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum MemberKind {
     Property {
         readonly: bool,
@@ -49,7 +51,7 @@ pub enum MemberKind {
     },
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Key {
     Ident(String),
     Numeric(String),
@@ -176,30 +178,42 @@ pub struct Writer {
     out: String,
     indent: usize,
     line_start: bool,
+    /// Leave out comments (except `@deprecated`), line breaks and every space the syntax doesn't need.
+    minify: bool,
 }
 
 impl Default for Writer {
     fn default() -> Self {
-        Writer {
-            out: String::new(),
-            indent: 0,
-            line_start: true,
-        }
+        Writer::new(false)
     }
 }
 
 const INDENT: &str = "    ";
 
 impl Writer {
+    pub fn new(minify: bool) -> Self {
+        Writer {
+            out: String::new(),
+            indent: 0,
+            line_start: true,
+            minify,
+        }
+    }
+
     pub fn finish(self) -> String {
         self.out
+    }
+
+    /// Writes punctuation, without its surrounding spaces when minifying.
+    pub fn punct(&mut self, text: &str) {
+        self.write(if self.minify { text.trim() } else { text });
     }
 
     pub fn write(&mut self, text: &str) {
         if text.is_empty() {
             return;
         }
-        if self.line_start {
+        if self.line_start && !self.minify {
             for _ in 0..self.indent {
                 self.out.push_str(INDENT);
             }
@@ -216,7 +230,7 @@ impl Writer {
     }
 
     pub fn line(&mut self) {
-        if !self.line_start {
+        if !self.line_start && !self.minify {
             self.out.push('\n');
             self.line_start = true;
         }
@@ -246,7 +260,7 @@ impl Writer {
                     self.write("<");
                     for (i, arg) in args.iter().enumerate() {
                         if i > 0 {
-                            self.write(", ");
+                            self.punct(", ");
                         }
                         self.ty(arg);
                     }
@@ -290,6 +304,7 @@ impl Writer {
                 self.members(members);
                 self.write("}");
             }
+            Ty::Shape(number) => self.write(&format!("S{number}")),
         }
     }
 
@@ -307,8 +322,13 @@ impl Writer {
 
     pub(crate) fn member(&mut self, member: &Member) {
         if let Some(doc) = &member.doc {
-            self.comment(doc);
-            self.line();
+            if !self.minify {
+                self.comment(doc);
+                self.line();
+            } else if let Some(doc) = deprecated_doc(doc) {
+                // TypeScript only attaches a comment that starts on a new line to what follows.
+                self.write(&format!("\n/*{doc}*/"));
+            }
         }
         match &member.kind {
             MemberKind::Property {
@@ -327,7 +347,7 @@ impl Writer {
                 if *optional {
                     self.write("?");
                 }
-                self.write(": ");
+                self.punct(": ");
                 self.ty(ty);
             }
             MemberKind::Index {
@@ -341,9 +361,9 @@ impl Writer {
                 }
                 self.write("[");
                 self.write(param);
-                self.write(": ");
+                self.punct(": ");
                 self.ty(key);
-                self.write("]: ");
+                self.punct("]: ");
                 self.ty(ty);
             }
         }
@@ -353,7 +373,7 @@ impl Writer {
     fn joined(&mut self, types: &[Ty], separator: &str) {
         for (i, ty) in types.iter().enumerate() {
             if i > 0 {
-                self.write(separator);
+                self.punct(separator);
             }
             self.parenthesized(ty, matches!(ty, Ty::Union(_) | Ty::Intersection(_)));
         }
@@ -394,6 +414,16 @@ impl Writer {
             }
         }
     }
+}
+
+/// What minified output keeps of a comment: its `@deprecated` line, with the reason if it has
+/// one, because editors and linters act on it.
+pub fn deprecated_doc(doc: &str) -> Option<String> {
+    split_lines(doc)
+        .into_iter()
+        .map(|line| js::trim(js::trim(line).trim_start_matches('*')))
+        .find(|line| line.split_whitespace().next() == Some("@deprecated"))
+        .map(|line| format!("*{line}"))
 }
 
 /// Splits on TypeScript's line breaks (`\r\n`, `\r`, `\n`, U+2028, U+2029). Each line keeps
@@ -527,6 +557,18 @@ mod tests {
             print(&object),
             "{\n    /**\n     * @description a\n     *     b\n     * @example 1\n     */\n    id: string;\n}"
         );
+    }
+
+    #[test]
+    fn keeps_only_deprecated_lines() {
+        let kept = |doc| deprecated_doc(doc);
+        assert_eq!(kept("* @deprecated ").as_deref(), Some("*@deprecated"));
+        assert_eq!(
+            kept("*\n * @description a\n * @deprecated use b\n ").as_deref(),
+            Some("*@deprecated use b")
+        );
+        assert_eq!(kept("* @description not @deprecated "), None);
+        assert_eq!(kept("* @deprecatedness "), None);
     }
 
     #[test]

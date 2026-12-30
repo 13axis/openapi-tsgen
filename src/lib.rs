@@ -7,6 +7,7 @@ mod error;
 pub mod js;
 mod pointer;
 mod routes;
+mod shapes;
 mod transform;
 mod ts;
 
@@ -25,6 +26,11 @@ pub struct Options {
     pub default_non_nullable: bool,
     /// Append `export interface Routes`, which openapi-react types its calls with.
     pub routes: bool,
+    /// Print the same types without comments (except `@deprecated`), line breaks or unneeded
+    /// spaces.
+    pub minify: bool,
+    /// Write object types that repeat once, as `type S1 = { … }`, and refer to them.
+    pub shared_shapes: bool,
 }
 
 impl Default for Options {
@@ -32,6 +38,8 @@ impl Default for Options {
         Options {
             default_non_nullable: true,
             routes: true,
+            minify: false,
+            shared_shapes: false,
         }
     }
 }
@@ -117,6 +125,7 @@ fn transform(
             Footer::Operations => {
                 Statement::Interface("operations", std::mem::take(&mut ctx.operations))
             }
+            Footer::WithRequired if options.minify => Statement::Raw(WITH_REQUIRED_MINIFIED),
             Footer::WithRequired => Statement::Raw(WITH_REQUIRED),
         });
     }
@@ -132,7 +141,19 @@ fn transform(
         statements.push(Statement::root("Routes", routes));
     }
 
-    let mut writer = Writer::default();
+    if options.shared_shapes {
+        let roots = statements
+            .iter_mut()
+            .filter_map(|statement| match statement {
+                Statement::Interface(_, members) => Some(members),
+                _ => None,
+            })
+            .collect();
+        let shared = shapes::share(roots, options.minify);
+        statements.extend((1..).zip(shared).map(|(n, ty)| Statement::Shape(n, ty)));
+    }
+
+    let mut writer = Writer::new(options.minify);
     for statement in &statements {
         statement.write(&mut writer);
         writer.line();
@@ -202,10 +223,14 @@ pub fn upstream_transform(
 const WITH_REQUIRED: &str =
     "type WithRequired<T, K extends keyof T> = T & {\n    [P in K]-?: T[P];\n};";
 
+const WITH_REQUIRED_MINIFIED: &str = "type WithRequired<T,K extends keyof T>=T&{[P in K]-?:T[P];};";
+
 enum Statement {
     Interface(&'static str, Vec<Member>),
     Alias(&'static str, Ty),
     Raw(&'static str),
+    /// A shared object type: `type S1 = { … };`.
+    Shape(usize, Ty),
 }
 
 impl Statement {
@@ -222,14 +247,21 @@ impl Statement {
             Statement::Interface(name, members) => {
                 writer.write("export interface ");
                 writer.write(name);
-                writer.write(" {");
+                writer.punct(" {");
                 writer.members(members);
                 writer.write("}");
             }
             Statement::Alias(name, ty) => {
                 writer.write("export type ");
                 writer.write(name);
-                writer.write(" = ");
+                writer.punct(" = ");
+                writer.ty(ty);
+                writer.write(";");
+            }
+            Statement::Shape(number, ty) => {
+                writer.write("type ");
+                writer.ty(&Ty::Shape(*number));
+                writer.punct(" = ");
                 writer.ty(ty);
                 writer.write(";");
             }
