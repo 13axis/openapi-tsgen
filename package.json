@@ -1,6 +1,6 @@
 {
   "name": "@axisma/openapi-tsgen",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Release tooling only: changesets versions this file, npm/sync-version.mjs copies the version to Cargo.toml, and the release workflow builds the npm packages with npm/assemble.mjs",
   "license": "MIT",
