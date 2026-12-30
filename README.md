@@ -49,7 +49,7 @@ would expand it again.
 `--shared-shapes` writes an object type that repeats once, as `type S1 = { … }`, and refers to it
 by that name wherever that is shorter. The types are the same. Shapes whose comments differ stay
 apart, unless `--minify` drops those comments. The numbers follow the spec's order, so a spec change
-can renumber them; import from `components`, `operations`… rather than `S1`.
+can renumber them, and so they are not exported: import from `components`, `operations`….
 
 ## Verified
 

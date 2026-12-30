@@ -73,11 +73,18 @@ fn shared_shapes() {
         at?: S1;
         name?: string;
     };
+    export {};
     ");
     insta::assert_snapshot!(output(true), @r"
     schemas:{A:S2;B:S2;C:S1[];D:S1;E:{x?:number;};F:{x?:number;};};
-    type S1={latitude?:number;longitude?:number;};type S2={at?:S1;name?:string;};
+    type S1={latitude?:number;longitude?:number;};type S2={at?:S1;name?:string;};export{};
     ");
+    let options = Options {
+        shared_shapes: true,
+        ..Options::default()
+    };
+    let nothing_shared = generate(r#"{"openapi":"3.1.0"}"#, &options).unwrap();
+    assert!(!nothing_shared.contains("export {}"), "{nothing_shared}");
 }
 
 #[test]
