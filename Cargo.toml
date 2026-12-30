@@ -1,6 +1,6 @@
 [package]
 name = "openapi-tsgen"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "OpenAPI 3.x to TypeScript generator, drop-in for openapi-typescript, with a precomputed Routes map"
 license = "MIT"
