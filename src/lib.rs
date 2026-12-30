@@ -150,7 +150,16 @@ fn transform(
             })
             .collect();
         let shared = shapes::share(roots, options.minify);
+        let any = !shared.is_empty();
         statements.extend((1..).zip(shared).map(|(n, ty)| Statement::Shape(n, ty)));
+        if any {
+            // A .d.ts exports every declaration, `S1` too, unless it has an export list.
+            statements.push(Statement::Raw(if options.minify {
+                "export{};"
+            } else {
+                "export {};"
+            }));
+        }
     }
 
     let mut writer = Writer::new(options.minify);
