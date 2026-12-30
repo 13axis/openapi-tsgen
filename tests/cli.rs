@@ -31,6 +31,18 @@ fn writes_a_banner_unless_told_not_to() {
 }
 
 #[test]
+fn minify_leaves_out_the_banner() {
+    let out = String::from_utf8(run(&["-", "--minify", "--no-routes"], SPEC).stdout).unwrap();
+    assert_eq!(
+        out,
+        "export type paths=Record<string,never>;export type webhooks=Record<string,never>;\
+         export interface components{schemas:never;responses:never;parameters:never;\
+         requestBodies:never;headers:never;pathItems:never;}\
+         export type $defs=Record<string,never>;export type operations=Record<string,never>;"
+    );
+}
+
+#[test]
 fn check_reports_a_stale_file() {
     let dir = std::env::temp_dir().join(format!("openapi-tsgen-cli-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

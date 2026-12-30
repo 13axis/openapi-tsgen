@@ -20,9 +20,120 @@ fn fixtures_without_default_non_nullable() {
         let options = Options {
             default_non_nullable: false,
             routes: false,
+            ..Options::default()
         };
         insta::assert_snapshot!(generate(&spec, &options).unwrap());
     });
+}
+
+#[test]
+fn shared_shapes() {
+    // `at` repeats inside a repeated shape and on its own; `D` differs from it in a comment.
+    let spec = r#"{"components":{"schemas":{
+        "A":{"type":"object","properties":{"at":{"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}},"name":{"type":"string"}}},
+        "B":{"type":"object","properties":{"at":{"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}},"name":{"type":"string"}}},
+        "C":{"type":"array","items":{"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}}},
+        "D":{"type":"object","properties":{"latitude":{"type":"number","description":"North"},"longitude":{"type":"number"}}},
+        "E":{"type":"object","properties":{"x":{"type":"number"}}},
+        "F":{"type":"object","properties":{"x":{"type":"number"}}}
+    }}}"#;
+    let output = |minify| {
+        let options = Options {
+            minify,
+            shared_shapes: true,
+            ..Options::default()
+        };
+        let output = generate(spec, &options).unwrap();
+        let schemas = output.find("schemas").unwrap()..output.find("responses").unwrap();
+        let shapes = output.find("type S1").unwrap()..;
+        format!("{}\n{}", output[schemas].trim_end(), &output[shapes])
+    };
+    insta::assert_snapshot!(output(false), @r"
+    schemas: {
+            A: S2;
+            B: S2;
+            C: S1[];
+            D: {
+                /** @description North */
+                latitude?: number;
+                longitude?: number;
+            };
+            E: {
+                x?: number;
+            };
+            F: {
+                x?: number;
+            };
+        };
+    type S1 = {
+        latitude?: number;
+        longitude?: number;
+    };
+    type S2 = {
+        at?: S1;
+        name?: string;
+    };
+    ");
+    insta::assert_snapshot!(output(true), @r"
+    schemas:{A:S2;B:S2;C:S1[];D:S1;E:{x?:number;};F:{x?:number;};};
+    type S1={latitude?:number;longitude?:number;};type S2={at?:S1;name?:string;};
+    ");
+}
+
+#[test]
+fn minified() {
+    let spec = r##"{
+        "paths": {"/a b": {"get": {"operationId": "x", "responses": {"200": {
+            "description": "OK",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/A"}}}
+        }}}}},
+        "components": {"schemas": {
+            "A": {
+                "type": "object",
+                "description": "Dropped",
+                "required": ["id"],
+                "properties": {
+                    "id": {"type": "string", "readOnly": true},
+                    "k": {"enum": ["a: b | c", "/* kept */", 1]}
+                },
+                "additionalProperties": {"type": "number"}
+            },
+            "B": {"allOf": [{"$ref": "#/components/schemas/A"}], "required": ["k"]}
+        }}
+    }"##;
+    let options = Options {
+        minify: true,
+        ..Options::default()
+    };
+    let output = generate(spec, &options).unwrap();
+    assert!(!output.contains('\n'));
+    assert!(!output.contains("Dropped"));
+    // Spaces and comment markers inside string literals are part of the types.
+    assert!(output.contains(r#""a: b | c"|"/* kept */"|1"#), "{output}");
+    assert!(output.contains(r#"paths{"/a b":{"#), "{output}");
+    assert!(
+        output.contains("type WithRequired<T,K extends keyof T>=T&{[P in K]-?:T[P];};"),
+        "{output}"
+    );
+}
+
+#[test]
+fn minified_shapes_keep_deprecated_apart() {
+    // C differs from A and B only in the deprecation; the descriptions don't matter.
+    let spec = r#"{"components":{"schemas":{
+        "A":{"type":"object","properties":{"latitude":{"type":"number","description":"North"},"longitude":{"type":"number"}}},
+        "B":{"type":"object","properties":{"latitude":{"type":"number"},"longitude":{"type":"number"}}},
+        "C":{"type":"object","properties":{"latitude":{"type":"number","deprecated":true,"description":"Old"},"longitude":{"type":"number"}}}
+    }}}"#;
+    let options = Options {
+        minify: true,
+        shared_shapes: true,
+        ..Options::default()
+    };
+    let output = generate(spec, &options).unwrap();
+    // TypeScript ignores the comment without the line break before it.
+    let want = "schemas:{A:S1;B:S1;C:{\n/**@deprecated*/latitude?:number;longitude?:number;};};";
+    assert!(output.contains(want), "{output}");
 }
 
 fn error(spec: &str) -> String {

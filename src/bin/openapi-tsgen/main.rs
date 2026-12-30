@@ -42,9 +42,11 @@ fn run(cli: &cli::Cli) -> Result<ExitCode, String> {
     let options = Options {
         default_non_nullable: cli.default_non_nullable,
         routes: !cli.no_routes,
+        minify: cli.minify,
+        shared_shapes: cli.shared_shapes,
     };
     let mut types = openapi_tsgen::generate(&spec, &options).map_err(|e| e.to_string())?;
-    if !cli.no_banner {
+    if !cli.no_banner && !cli.minify {
         types.insert_str(0, BANNER);
     }
 

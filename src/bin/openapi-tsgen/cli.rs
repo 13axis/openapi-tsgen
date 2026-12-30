@@ -29,6 +29,15 @@ pub struct Cli {
     #[arg(long)]
     pub no_banner: bool,
 
+    /// Write the types without the banner, comments (except `@deprecated`), line breaks or
+    /// unneeded spaces
+    #[arg(long)]
+    pub minify: bool,
+
+    /// Write object types that repeat once, as `type S1 = {...}`, and refer to them
+    #[arg(long)]
+    pub shared_shapes: bool,
+
     /// Exit 1 if the output file is not what this run would write (needs --output)
     #[arg(long, requires = "output")]
     pub check: bool,
